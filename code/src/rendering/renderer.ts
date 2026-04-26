@@ -41,7 +41,7 @@ function renderGame(game: GardenGame) {
         texCoord: {numComponents:2, data:[0, 0, 1, 0, 0, 1]}
     };
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, assets.getTexture("grass.png"));
+    gl.bindTexture(gl.TEXTURE_2D, assets.getTexture("grass"));
     //gl.bindTexture(gl.TEXTURE0, texture);
 
     const bufferInfo = twgl.createBufferInfoFromArrays(gl, arrays);
