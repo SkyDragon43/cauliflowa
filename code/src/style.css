@@ -42,4 +42,5 @@ body {
 
 canvas {
   position: absolute;
+  image-rendering: pixelated;
 }

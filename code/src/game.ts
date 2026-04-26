@@ -23,10 +23,10 @@ export class GardenGame {
         // Add canvas to game element
         this.#element.appendChild(webgl.canvas);
 
-        this.world = new World(10, 10);
+        this.world = new World(40, 20);
         
-        for (let x = 0; x < 10; x++) {
-            for (let y = 0; y < 10; y++) {
+        for (let x = 0; x < 40; x++) {
+            for (let y = 0; y < 20; y++) {
                 if (Math.random() < 0.5) {
                     this.world.setTile(x, y, tiles.grass);
                 }
