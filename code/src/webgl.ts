@@ -21,7 +21,7 @@ const canvas: HTMLCanvasElement = (function (): HTMLCanvasElement {
 })();
 const gl: WebGL2RenderingContext = canvas.getContext('webgl2', {
     'antialias': false,
-    'alpha': true
+    'alpha': false
 })!;
 
 const vertexShaders = import.meta.glob<true, string, {default:string}>("./assets/shaders/*.vsh", {'query': '?raw', eager: true });

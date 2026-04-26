@@ -13,10 +13,6 @@ const missingTexture = await (async () => {
     return await image.decode().then(() => image);
 })();
 
-const textures = import.meta.glob<true, string, string>("./assets/textures/**.png", {import:'default', eager: true});
-
-const atlases = new Map<string, Atlas>();
-
 export class AtlasTexture {
     readonly x: number;
     readonly y: number;
@@ -63,7 +59,7 @@ function createAtlas(...namedImages: {name: string, image: HTMLImageElement}[]) 
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
-    
+
     let missing = new AtlasTexture(0, 0, canvas.width, canvas.height);
 
     for (const box of boxes) {
@@ -98,15 +94,21 @@ function createAtlas(...namedImages: {name: string, image: HTMLImageElement}[]) 
         }
     }
 }
+
+// Default atlas it just has a missing texture
 const missingAtlas: Atlas = createAtlas();
 
-async function loadAssets() {
+
+
+const atlases = new Map<string, Atlas>();
+
+async function loadAtlas(prefix: string, paths: Record<string, string>) {
     const entries = [];
-    for (const file in textures) {
-        const path = textures[file];
+    for (const file in paths) {
+        const path = paths[file];
 
         // just leave texture name by removing path and file extension
-        const filename = file.substring("./assets/textures/".length);
+        const filename = file.substring(prefix.length);
         const name = filename.substring(0, filename.length - ".png".length);
         entries.push({name, path});
     }
@@ -120,10 +122,18 @@ async function loadAssets() {
             return { 'name': e.name, image };
         })
     );
+
     const images = await promises;
     const textureAtlas = createAtlas(...images);
 
-    atlases.set("textures", textureAtlas);
+    return textureAtlas;
+}
+
+// Load atlases from files
+const tiles = import.meta.glob<true, string, string>("./assets/textures/tiles/**/*.png", {import:'default', eager: true});
+
+async function loadAssets() {
+    atlases.set('tiles', await loadAtlas("./assets/textures/tiles/", tiles));
 }
 
 

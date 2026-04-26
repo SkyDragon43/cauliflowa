@@ -63,7 +63,7 @@ function buildWorldBuffer(world: World) {
         }
     }
 
-    const textureAtlas = assets.getAtlas("textures");
+    const textureAtlas = assets.getAtlas("tiles");
 
     for (let y = world.height - 1; y >= 0; y--) {
         const yoffset = y * world.width;
@@ -103,13 +103,8 @@ function renderWorld(world: World) {
     gl.activeTexture(gl.TEXTURE0);
     
 
-    const tileAsset = assets.getAtlas("textures");
+    const tileAsset = assets.getAtlas("tiles");
     gl.bindTexture(gl.TEXTURE_2D, tileAsset.atlas);
-    
-
-    // point clamp for pixels!
-    // gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); 
-    // gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     
     const worldBuffer = buildWorldBuffer(world);
     twgl.setUniforms(posColTex, uniforms);
