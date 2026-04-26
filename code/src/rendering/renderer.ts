@@ -1,5 +1,6 @@
 import { mat4 } from "gl-matrix";
 import * as twgl from "twgl.js";
+import assets from "../assets";
 import type { GardenGame } from "../game";
 import webgl from "../webgl";
 
@@ -7,9 +8,6 @@ const gl = webgl.gl;
 
 const shaderProgram: twgl.ProgramInfo = webgl.getShader("pos_color");
 const posColTex: twgl.ProgramInfo = webgl.getShader("pos_color_texture");
-
-const texture = twgl.createTexture(gl, {'src': new URL('../assets/hero.png', import.meta.url).href})
-const texture2 = twgl.createTexture(gl, {'src': new URL('../assets/textures/grass.png', import.meta.url).href})
 
 function renderGame(game: GardenGame) {
     // Clear the canvas
@@ -43,7 +41,7 @@ function renderGame(game: GardenGame) {
         texCoord: {numComponents:2, data:[0, 0, 1, 0, 0, 1]}
     };
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, texture2);
+    gl.bindTexture(gl.TEXTURE_2D, assets.getTexture("grass.png"));
     //gl.bindTexture(gl.TEXTURE0, texture);
 
     const bufferInfo = twgl.createBufferInfoFromArrays(gl, arrays);
