@@ -77,7 +77,8 @@ export class GardenGame {
         this.#gl.useProgram(this.shaderProgram.program);
         
         const arrays = {
-            aVertexPosition: {numComponents:3, data:[0, 0, 0, 100, 0, 0, 0, 100, 0]},
+            vertexPosition: {numComponents:3, data:[0, 0, 0, 100, 0, 0, 0, 100, 0]},
+            vertexColor: {numComponents:4, data:[1,0,0,1,0,1,0,1,0,0,1,1]}
         };
         const bufferInfo = twgl.createBufferInfoFromArrays(this.#gl, arrays);
         twgl.setUniforms(this.shaderProgram, uniforms);
