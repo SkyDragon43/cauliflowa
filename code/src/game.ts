@@ -1,6 +1,9 @@
 import tiles from "./garden/tiles";
 import { World } from "./garden/world";
+import input from "./input";
+import camera from "./rendering/camera";
 import renderer from "./rendering/renderer";
+import world_renderer from "./rendering/world_renderer";
 import webgl from "./webgl";
 
 export class GardenGame {
@@ -15,7 +18,6 @@ export class GardenGame {
     readonly world: World;
 
     constructor(game: HTMLDivElement) {
-
         this.previousUpdateTimestamp = 0;
 
         this.#element = game;
@@ -32,13 +34,32 @@ export class GardenGame {
                 }
             }
         }
+
+        
+        document.addEventListener('touchmove', function (event) {
+             { event.preventDefault(); }
+        }, { passive: false });
+        window.addEventListener('mousedown', (e) => {
+            input.mouseDown = true;
+        });
+        window.addEventListener('mouseup', (e) => {
+            input.mouseDown = false;
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (input.mouseDown) { // drag
+                camera.targetX -= e.movementX / world_renderer.renderScale;
+                camera.targetY -= e.movementY / world_renderer.renderScale;
+            }
+        });
     }
 
 
     private update() {
 
     }
-    private draw() {        
+    private draw() {       
+        camera.updateCamera();
+
         renderer.renderGame(this);  
     }
 

@@ -1,7 +1,7 @@
 import * as twgl from "twgl.js";
 import type { GardenGame } from "../game";
 import webgl from "../webgl";
-import { renderWorld } from "./world_renderer";
+import world_renderer from "./world_renderer";
 
 const gl = webgl.gl;
 
@@ -15,10 +15,7 @@ function renderGame(game: GardenGame) {
     gl.enable(gl.DEPTH_TEST);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // point clamp for pixels!
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); 
-
-    renderWorld(game.world);
+    world_renderer.renderWorld(game.world);
 }
 
 
