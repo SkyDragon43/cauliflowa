@@ -32,7 +32,7 @@ export class GardenGame {
                 if (Math.random() < 0.5) {
                     this.world.setTile(this.world.background, x, y, tiles.grass);
                 }
-                if (Math.random() < 0.5) {
+                if (Math.random() < 0.3) {
                     this.world.setTile(this.world.objects, x, y, tiles.plant);
                 }
             }

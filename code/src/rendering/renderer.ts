@@ -10,12 +10,15 @@ const posColTex: twgl.ProgramInfo = webgl.getShader("pos_color_texture");
 
 function renderGame(game: GardenGame) {
     // Clear the canvas
-    gl.clearColor(1.0, 0.5, 0.5, 1.0);
+    gl.clearColor(1.0, 0.5, 0.5, 0.0);
     gl.clearDepth(1.0);
     gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     world_renderer.renderWorld(game.world);
+
 }
 
 

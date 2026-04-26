@@ -32,7 +32,7 @@ function addTileToBuffer(tile: Tile, textureAtlas: Atlas, x: number, y: number, 
             } else if (index == 1) {
                 return (v + y) * renderScale;
             }
-            return v;
+            return v + depth;
         });
         const tileUV = baseTileArrays.texCoord.data.map((v, i) => {
             const index = i % 2;
