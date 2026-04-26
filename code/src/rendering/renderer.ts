@@ -1,54 +1,12 @@
 import { mat4 } from "gl-matrix";
 import * as twgl from "twgl.js";
 import type { GardenGame } from "../game";
+import webgl from "../webgl";
 
+const gl = webgl.gl;
 
-
-
-
-// Initialize resizing canvas
-export const canvas: HTMLCanvasElement = (function (): HTMLCanvasElement {
-    let canvas: HTMLCanvasElement = document.createElement('canvas');
-    //set id of canvas
-    canvas.id = "canvas";
-
-    //Set initial size of canvas to whole window
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    //Resize canvas when window resizes
-    addEventListener('resize', (_) => {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    });
-
-    return canvas;
-})();
-export const gl: WebGL2RenderingContext = canvas.getContext('webgl2')!;
-
-
-export default { renderGame, canvas, gl }
-
-
-const vertexShaders = import.meta.glob<true, string, {default:string}>("../assets/shaders/*.vsh", {'query': '?raw', eager: true });
-const fragmentShaders = import.meta.glob<true, string, {default:string}>("../assets/shaders/*.fsh", {'query': '?raw', eager: true });
-const shaderCache = new Map<string, twgl.ProgramInfo>();
-
-export function getShader(name: string) {
-    if (name in shaderCache) {
-        return shaderCache.get(name)!;
-    }
-
-    let vertex = vertexShaders[`../assets/shaders/${name}.vsh`];
-    let fragment = fragmentShaders[`../assets/shaders/${name}.fsh`];
-
-    let program = twgl.createProgramInfo(gl, [vertex.default, fragment.default]);
-    shaderCache.set(name, program);
-    return program;
-}
-
-const shaderProgram: twgl.ProgramInfo = getShader("pos_color");
-const posColTex: twgl.ProgramInfo = getShader("pos_color_texture");
+const shaderProgram: twgl.ProgramInfo = webgl.getShader("pos_color");
+const posColTex: twgl.ProgramInfo = webgl.getShader("pos_color_texture");
 
 const texture = twgl.createTexture(gl, {'src': new URL('../assets/hero.png', import.meta.url).href})
 const texture2 = twgl.createTexture(gl, {'src': new URL('../assets/textures/grass.png', import.meta.url).href})
@@ -93,3 +51,6 @@ function renderGame(game: GardenGame) {
     twgl.setBuffersAndAttributes(gl, posColTex, bufferInfo);
     twgl.drawBufferInfo(gl, bufferInfo);    
 }
+
+
+export default {renderGame}

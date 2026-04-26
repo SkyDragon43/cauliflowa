@@ -1,5 +1,5 @@
 import renderer from "./rendering/renderer";
-
+import webgl from "./webgl";
 
 export class GardenGame {
     static readonly FPS: number = 60;
@@ -15,7 +15,7 @@ export class GardenGame {
         this.#element = game;
 
         // Add canvas to game element
-        this.#element.appendChild(renderer.canvas);
+        this.#element.appendChild(webgl.canvas);
     }
 
 
