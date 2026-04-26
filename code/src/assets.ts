@@ -34,70 +34,71 @@ function nextPowerOfTwo(n: number) {
     if (n <= 1) return 1;
     return Math.pow(2, Math.ceil(Math.log2(n)));
 }
-class Atlas {
+export type Atlas = {
     readonly atlas: WebGLTexture;
     readonly textures: Map<string, AtlasTexture>;
     readonly missing: AtlasTexture;
     readonly width: number;
     readonly height: number;
+    getTexture(texture: string): AtlasTexture;
+}
+function createAtlas(...namedImages: {name: string, image: HTMLImageElement}[]) : Atlas {
+    const images = namedImages.map(e => e.image);
+    images.push(missingTexture);
+    const boxes = images.map((img, i) => {return {w: img.width, h: img.height, index: i, x: 0, y: 0}});
+    
+    
+    const textures = new Map<string, AtlasTexture>();
 
-    constructor(...namedImages: {name: string, image: HTMLImageElement}[]) {
-        const images = namedImages.map(e => e.image);
-        images.push(missingTexture);
-        const boxes = images.map((img, i) => {return {w: img.width, h: img.height, index: i, x: 0, y: 0}});
+    const status = potpack(boxes);
+    // Pack images into a sqaure atlas
+    let sideLength = Math.max(nextPowerOfTwo(status.w), nextPowerOfTwo(status.h));
+    // Create the canvas to put the images on & popluate map
+    const canvas = document.createElement('canvas');
+    canvas.width = sideLength;
+    canvas.height = sideLength;
+    const width = sideLength;
+    const height = sideLength;
+    const ctx = canvas.getContext('2d', {'alpha': true})!;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    
+    let missing = new AtlasTexture(0, 0, canvas.width, canvas.height);
+
+    for (const box of boxes) {
+        const i = box.index;
+        const img = images[i];
+        const named = namedImages[i];
+        ctx.drawImage(img, box.x, box.y, box.w, box.h);
         
-        
-        this.textures = new Map<string, AtlasTexture>();
 
-        const status = potpack(boxes);
-        // Pack images into a sqaure atlas
-        let sideLength = Math.max(nextPowerOfTwo(status.w), nextPowerOfTwo(status.h));
-        // Create the canvas to put the images on & popluate map
-        const canvas = document.createElement('canvas');
-        canvas.width = sideLength;
-        canvas.height = sideLength;
-        this.width = sideLength;
-        this.height = sideLength;
-        const ctx = canvas.getContext('2d', {'alpha': true})!;
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.imageSmoothingEnabled = false;
-        
-        let missing = new AtlasTexture(0, 0, canvas.width, canvas.height);
-
-        for (const box of boxes) {
-            const i = box.index;
-            const img = images[i];
-            const named = namedImages[i];
-            ctx.drawImage(img, box.x, box.y, box.w, box.h);
-            
-
-            if (named !== undefined) {
-                this.textures.set(named.name, new AtlasTexture(box.x, box.y, box.w, box.h));
-            } else {
-                missing = new AtlasTexture(box.x, box.y, box.w, box.h);
-            }
+        if (named !== undefined) {
+            textures.set(named.name, new AtlasTexture(box.x, box.y, box.w, box.h));
+        } else {
+            missing = new AtlasTexture(box.x, box.y, box.w, box.h);
         }
-        this.missing = missing;
-
-        //Create gl image
-        const gl = webgl.gl;
-        const texture = twgl.createTexture(gl, {
-            'src': canvas, 
-            'mag': gl.NEAREST, 
-            'min': gl.NEAREST, 
-            'wrapS' : gl.CLAMP_TO_EDGE, 
-            'wrapT': gl.CLAMP_TO_EDGE,
-        });
-
-        this.atlas = texture;
     }
 
-    public getTexture(texture: string): AtlasTexture {
-        return this.textures.get(texture) ?? this.missing;
+    //Create gl image
+    const gl = webgl.gl;
+    const texture = twgl.createTexture(gl, {
+        'src': canvas, 
+        'mag': gl.NEAREST, 
+        'min': gl.NEAREST, 
+        'wrapS' : gl.CLAMP_TO_EDGE, 
+        'wrapT': gl.CLAMP_TO_EDGE,
+    });
+
+    const atlas = texture;
+
+    return {
+        atlas, textures, missing, width, height, getTexture: (texture) => {
+            return textures.get(texture) ?? missing;
+        }
     }
 }
-const missingAtlas: Atlas = new Atlas();
+const missingAtlas: Atlas = createAtlas();
 
 async function loadAssets() {
     const entries = [];
@@ -120,7 +121,7 @@ async function loadAssets() {
         })
     );
     const images = await promises;
-    const textureAtlas = new Atlas(...images);
+    const textureAtlas = createAtlas(...images);
 
     atlases.set("textures", textureAtlas);
 }

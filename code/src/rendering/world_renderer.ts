@@ -1,6 +1,6 @@
 import { mat4, vec3 } from "gl-matrix";
-import assets from "../assets";
-import tiles from "../garden/tiles";
+import assets, { type Atlas } from "../assets";
+import tiles, { Tile } from "../garden/tiles";
 import type { World } from "../garden/world";
 import { twgl } from "../twgl";
 import webgl from "../webgl";
@@ -19,6 +19,33 @@ const baseTileArrays = {
 const posColTex: twgl.ProgramInfo = webgl.getShader("pos_color_texture");
 
 
+function addTileToBuffer(tile: Tile, textureAtlas: Atlas, x: number, y: number, depth: number, arrays: { vertexPosition: { numComponents: number; data: any[]; }; vertexColor: { numComponents: number; data: any[]; }; texCoord: { numComponents: number; data: any[]; }; }) {
+
+
+    if (tile !== tiles.air) {
+        const tileTexture = textureAtlas.getTexture(tile.name);
+
+        const tileVertices = baseTileArrays.vertexPosition.data.map((v, i) => {
+            const index = i % 3;
+            if (index == 0) {
+                return (v + x) * renderScale;
+            } else if (index == 1) {
+                return (v + y) * renderScale;
+            }
+            return v;
+        });
+        const tileUV = baseTileArrays.texCoord.data.map((v, i) => {
+            const index = i % 2;
+            if (index == 0) {
+                return (v * tileTexture.width + tileTexture.x) / textureAtlas.width;
+            }
+            return (v * tileTexture.height + tileTexture.y) / textureAtlas.height;
+        });
+        arrays.vertexPosition.data.push(...tileVertices);
+        arrays.texCoord.data.push(...tileUV);
+        arrays.vertexColor.data.push(...baseTileArrays.vertexColor.data);
+    }
+}
 function buildWorldBuffer(world: World) {
 
     const arrays = {
@@ -42,31 +69,11 @@ function buildWorldBuffer(world: World) {
         const yoffset = y * world.width;
         for (let x = world.width - 1; x >= 0; x--) {
             const index = yoffset + x;
-            const tile = tiles.tileFromId(world.tiles[index]);
+            const background = tiles.tileFromId(world.background[index]);
+            const object = tiles.tileFromId(world.objects[index]);
 
-            if (tile !== tiles.air) {
-                const tileTexture = textureAtlas.getTexture(tile.name);
-
-                const tileVertices = baseTileArrays.vertexPosition.data.map((v, i) => {
-                    const index = i % 3;
-                    if (index == 0) {
-                        return (v + x) * renderScale;
-                    } else if (index == 1) {
-                        return (v + y) * renderScale;
-                    }
-                    return v;
-                });
-                const tileUV = baseTileArrays.texCoord.data.map((v, i) => {
-                    const index = i % 2;
-                    if (index == 0) {
-                        return (v * tileTexture.width + tileTexture.x) / textureAtlas.width;
-                    }
-                    return (v * tileTexture.height + tileTexture.y) / textureAtlas.height;
-                });
-                arrays.vertexPosition.data.push(...tileVertices);
-                arrays.texCoord.data.push(...tileUV);
-                arrays.vertexColor.data.push(...baseTileArrays.vertexColor.data);
-            }
+            addTileToBuffer(background, textureAtlas, x, y, 0, arrays);
+            addTileToBuffer(object, textureAtlas, x, y, 1, arrays);
         }
     }
 

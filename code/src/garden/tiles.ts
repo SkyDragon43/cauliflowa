@@ -25,7 +25,8 @@ function newTile(name: string) {
 export default {
     tileFromId,
     air: newTile("air"),
-    grass: newTile("grass")
+    grass: newTile("grass"),
+    plant: newTile("plant")
 }
 import self from "./tiles.ts";
 

@@ -30,7 +30,10 @@ export class GardenGame {
         for (let x = 0; x < 40; x++) {
             for (let y = 0; y < 20; y++) {
                 if (Math.random() < 0.5) {
-                    this.world.setTile(x, y, tiles.grass);
+                    this.world.setTile(this.world.background, x, y, tiles.grass);
+                }
+                if (Math.random() < 0.5) {
+                    this.world.setTile(this.world.objects, x, y, tiles.plant);
                 }
             }
         }
