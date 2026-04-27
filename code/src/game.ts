@@ -59,12 +59,31 @@ export class GardenGame {
             }
             e.preventDefault();
         }, {'passive': false});
+
+        //Move camera
         window.addEventListener('mousemove', (e) => {
             input.setMousePos(e.clientX, e.clientY);
             if (input.mouseRightDown) { // drag
-                camera.targetX -= e.movementX / world_renderer.renderScale;
-                camera.targetY -= e.movementY / world_renderer.renderScale;
+                camera.targetX -= e.movementX / world_renderer.renderScale / camera.scale;
+                camera.targetY -= e.movementY / world_renderer.renderScale / camera.scale;
             }
+        });
+        //Scale camera
+        window.addEventListener('wheel', (e) => {
+            input.setMousePos(e.clientX, e.clientY);
+            const targetX = input.worldX;
+            const targetY = input.worldY;
+            const delta = e.deltaY
+
+            let factor = 1;
+            if (delta > 0) {
+                //1/sqrt(2)
+                factor = 0.707106781;
+            } else if (delta < 0) {
+                //sqrt(2)
+                factor = 1.41421356;
+            }
+            camera.zoom(factor, targetX, targetY);
         });
         window.addEventListener('keydown', (e) => {
             console.log(e.code);
@@ -79,7 +98,7 @@ export class GardenGame {
     private update() {
 
         if (input.mouseLeftDown && !input.mouseRightDown) {
-            this.world.setTile(this.world.objects, input.worldX, input.worldY, tiles.plant);
+            this.world.setTile(this.world.objects, input.tileX, input.tileY, tiles.plant);
         }
 
         const cameraMovement = {x: 0, y: 0}

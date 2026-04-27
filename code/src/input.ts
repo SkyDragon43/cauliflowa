@@ -8,6 +8,8 @@ export type Input = {
     readonly mouseRightDown: boolean;
     readonly mouseX: number;
     readonly mouseY: number;
+    readonly tileX: number;
+    readonly tileY: number;
     readonly worldX: number;
     readonly worldY: number;
     isKeyDown(key: string): boolean;
@@ -28,6 +30,8 @@ const previous = {
     keys: new Map<string, boolean>(),
     mouseX: 0,
     mouseY: 0,
+    tileX: 0,
+    tileY: 0,
     worldX: 0,
     worldY: 0,
     isKeyDown(key: string) {
@@ -40,6 +44,8 @@ const input = {
     keys: new Map<string, boolean>(),
     mouseX: 0,
     mouseY: 0,
+    tileX: 0,
+    tileY: 0,
     worldX: 0,
     worldY: 0,
     isKeyDown(key: string) {
@@ -72,6 +78,8 @@ function updatePrevious() {
     previous.mouseY = input.mouseY;
     previous.worldX = input.worldX;
     previous.worldY = input.worldY;
+    previous.tileX = input.tileX;
+    previous.tileY = input.tileY;
 
     previous.keys.clear();
     for (const [key, value] of input.keys) previous.keys.set(key, value);
@@ -81,8 +89,10 @@ function setMousePos(x: number, y: number) {
     input.mouseX = x;
     input.mouseY = y;
 
-    input.worldX = Math.floor((input.mouseX - webgl.canvas.width / 2 + world_renderer.renderScale * camera.x) / world_renderer.renderScale / 2);
-    input.worldY = Math.floor((input.mouseY - webgl.canvas.height / 2 + world_renderer.renderScale * camera.y) / world_renderer.renderScale / 2);
+    input.worldX = ((input.mouseX - webgl.canvas.width / 2)/camera.scale + world_renderer.renderScale * camera.x) / world_renderer.renderScale;
+    input.worldY = ((input.mouseY - webgl.canvas.height / 2)/camera.scale + world_renderer.renderScale * camera.y) / world_renderer.renderScale;
+    input.tileX = Math.floor(input.worldX);
+    input.tileY = Math.floor(input.worldY);
 }
 
 export const prevInput = previous as Input;
