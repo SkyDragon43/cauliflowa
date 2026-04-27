@@ -29,12 +29,7 @@ export class GardenGame {
         
         for (let x = 0; x < 40; x++) {
             for (let y = 0; y < 20; y++) {
-                if (Math.random() < 0.5) {
-                    this.world.setTile(this.world.background, x, y, tiles.grass);
-                }
-                if (Math.random() < 0.3) {
-                    this.world.setTile(this.world.objects, x, y, tiles.plant);
-                }
+                this.world.setTile(this.world.background, x, y, tiles.grass);
             }
         }
 
@@ -42,15 +37,24 @@ export class GardenGame {
         document.addEventListener('touchmove', function (event) {
              { event.preventDefault(); }
         }, { passive: false });
+        window.addEventListener('contextmenu', (e) => {
+            // Prevent rightclick menu
+            e.preventDefault();
+        }, {passive: false});
         window.addEventListener('mousedown', (e) => {
-            input.mouseDown = true;
-        });
+            if (e.button === 0) { // left click
+                input.setMouseDown(true);
+            }
+            e.preventDefault();
+        }, {'passive': false});
         window.addEventListener('mouseup', (e) => {
-            input.mouseDown = false;
-        });
+            if (e.button === 0) { // left click
+                input.setMouseDown(false);
+            }
+            e.preventDefault();
+        }, {'passive': false});
         window.addEventListener('mousemove', (e) => {
-            input.mouseX = e.clientX;
-            input.mouseY = e.clientY;
+            input.setMousePos(e.clientX, e.clientY);
             if (input.mouseDown) { // drag
                 camera.targetX -= e.movementX / world_renderer.renderScale;
                 camera.targetY -= e.movementY / world_renderer.renderScale;
@@ -60,7 +64,13 @@ export class GardenGame {
 
 
     private update() {
-        input.updateWorldPos();
+
+        if (input.pressedMouse()) {
+            this.world.setTile(this.world.objects, input.worldX, input.worldY, tiles.plant);
+        }
+
+        // Update the previous input at the end of the update loop.
+        input.updatePrevious();
     }
     private draw() {       
         camera.updateCamera();
