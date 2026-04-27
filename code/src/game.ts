@@ -49,6 +49,8 @@ export class GardenGame {
             input.mouseDown = false;
         });
         window.addEventListener('mousemove', (e) => {
+            input.mouseX = e.clientX;
+            input.mouseY = e.clientY;
             if (input.mouseDown) { // drag
                 camera.targetX -= e.movementX / world_renderer.renderScale;
                 camera.targetY -= e.movementY / world_renderer.renderScale;
@@ -58,7 +60,7 @@ export class GardenGame {
 
 
     private update() {
-
+        input.updateWorldPos();
     }
     private draw() {       
         camera.updateCamera();

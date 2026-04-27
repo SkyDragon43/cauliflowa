@@ -1,5 +1,5 @@
 import { mat4, vec3 } from "gl-matrix";
-import assets, { type Atlas } from "../assets";
+import assets, { AtlasTexture, type Atlas } from "../assets";
 import tiles, { Tile } from "../garden/tiles";
 import type { World } from "../garden/world";
 import { twgl } from "../twgl";
@@ -16,8 +16,40 @@ const baseTileArrays = {
         texCoord: {numComponents:2, data:[0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]}
     };
 
+
 const posColTex: twgl.ProgramInfo = webgl.getShader("pos_color_texture");
 
+function createTileTexCoords(tileTexture: AtlasTexture, atlas: Atlas) {
+    const tileUV = baseTileArrays.texCoord.data.map((v, i) => {
+        const index = i % 2;
+        if (index == 0) {
+            return (v * tileTexture.width + tileTexture.x) / atlas.width;
+        }
+        return (v * tileTexture.height + tileTexture.y) / atlas.height;
+    });
+    return tileUV;
+}
+function createTileVertices(x: number, y: number, depth: number) {
+    const tileVertices = baseTileArrays.vertexPosition.data.map((v, i) => {
+        const index = i % 3;
+        if (index == 0) {
+            return (v + x) * renderScale;
+        } else if (index == 1) {
+            return (v + y) * renderScale;
+        }
+        return v + depth;
+    });
+    return tileVertices;
+}
+
+
+const selectedTileBuffer = twgl.createBufferInfoFromArrays(gl, 
+    {
+        vertexPosition: {numComponents:3, data: createTileVertices(0, 0, 20)},
+        vertexColor: {numComponents:4, data:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+        texCoord: {numComponents:2, data: createTileTexCoords(assets.getAtlas("tiles").getTexture("selected_tile"), assets.getAtlas("tiles"))}
+    }
+)
 
 function addTileToBuffer(tile: Tile, textureAtlas: Atlas, x: number, y: number, depth: number, arrays: { vertexPosition: { numComponents: number; data: any[]; }; vertexColor: { numComponents: number; data: any[]; }; texCoord: { numComponents: number; data: any[]; }; }) {
 
@@ -25,24 +57,9 @@ function addTileToBuffer(tile: Tile, textureAtlas: Atlas, x: number, y: number, 
     if (tile !== tiles.air) {
         const tileTexture = textureAtlas.getTexture(tile.name);
 
-        const tileVertices = baseTileArrays.vertexPosition.data.map((v, i) => {
-            const index = i % 3;
-            if (index == 0) {
-                return (v + x) * renderScale;
-            } else if (index == 1) {
-                return (v + y) * renderScale;
-            }
-            return v + depth;
-        });
-        const tileUV = baseTileArrays.texCoord.data.map((v, i) => {
-            const index = i % 2;
-            if (index == 0) {
-                return (v * tileTexture.width + tileTexture.x) / textureAtlas.width;
-            }
-            return (v * tileTexture.height + tileTexture.y) / textureAtlas.height;
-        });
-        arrays.vertexPosition.data.push(...tileVertices);
-        arrays.texCoord.data.push(...tileUV);
+        
+        arrays.vertexPosition.data.push(...createTileVertices(x, y, depth));
+        arrays.texCoord.data.push(...createTileTexCoords(tileTexture, textureAtlas));
         arrays.vertexColor.data.push(...baseTileArrays.vertexColor.data);
     }
 }
@@ -79,7 +96,7 @@ function buildWorldBuffer(world: World) {
 
     return twgl.createBufferInfoFromArrays(webgl.gl, arrays);
 }
-function renderWorld(world: World) {
+function renderWorld(world: World, selected?: {x: number, y: number}) {
     const width = gl.canvas.width;
     const height = gl.canvas.height;
     
@@ -108,9 +125,16 @@ function renderWorld(world: World) {
     
     const worldBuffer = buildWorldBuffer(world);
     twgl.setUniforms(posColTex, uniforms);
-
+    
     twgl.setBuffersAndAttributes(gl, posColTex, worldBuffer);
     twgl.drawBufferInfo(gl, worldBuffer);   
+
+    if (selected !== undefined) {
+        mat4.translate(uniforms.uModelViewMatrix, uniforms.uModelViewMatrix, vec3.fromValues(selected.x * renderScale, selected.y * renderScale, 0));
+        twgl.setUniforms(posColTex, uniforms);
+        twgl.setBuffersAndAttributes(gl, posColTex, selectedTileBuffer);
+        twgl.drawBufferInfo(gl, selectedTileBuffer);   
+    }
 }
 
 export default {
