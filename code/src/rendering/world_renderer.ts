@@ -105,10 +105,17 @@ function renderWorld(world: World, selected?: {x: number, y: number}) {
 
     const modelMatrix = mat4.create();
     const scale = 2;
+
     // scale and translate origin to center
-    mat4.translate(modelMatrix, modelMatrix, vec3.fromValues(-camera.x * renderScale, -camera.y * renderScale, 0))
+    mat4.translate(modelMatrix, modelMatrix, vec3.fromValues(
+        Math.floor(-camera.x * renderScale), 
+        Math.floor(-camera.y * renderScale), 0))
+    // Scale based on camera
     mat4.scale(modelMatrix, modelMatrix, vec3.fromValues(scale, scale, 1));
-    //mat4.translate(modelMatrix, modelMatrix, vec3.fromValues(gl.canvas.width/2/scale, gl.canvas.height/2/scale, 0))
+    // Center view on the camera position
+    mat4.translate(modelMatrix, modelMatrix, vec3.fromValues(
+        Math.floor(gl.canvas.width/2/scale), 
+        Math.floor(gl.canvas.height/2/scale), 0))
 
     const uniforms = {
         uModelViewMatrix: modelMatrix,

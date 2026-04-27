@@ -43,30 +43,58 @@ export class GardenGame {
         }, {passive: false});
         window.addEventListener('mousedown', (e) => {
             if (e.button === 0) { // left click
-                input.setMouseDown(true);
+                input.setMouseLeftDown(true);
+            } else if (e.button === 2) { // right click
+                input.setMouseRightDown(true);
             }
             e.preventDefault();
         }, {'passive': false});
         window.addEventListener('mouseup', (e) => {
             if (e.button === 0) { // left click
-                input.setMouseDown(false);
+                input.setMouseLeftDown(false);
+            } else if (e.button === 2) { // right click
+                input.setMouseRightDown(false);
             }
             e.preventDefault();
         }, {'passive': false});
         window.addEventListener('mousemove', (e) => {
             input.setMousePos(e.clientX, e.clientY);
-            if (input.mouseDown) { // drag
+            if (input.mouseRightDown) { // drag
                 camera.targetX -= e.movementX / world_renderer.renderScale;
                 camera.targetY -= e.movementY / world_renderer.renderScale;
             }
+        });
+        window.addEventListener('keydown', (e) => {
+            console.log(e.code);
+            input.setKeyDown(e.code, true);
+        });
+        window.addEventListener('keyup', (e) => {
+            input.setKeyDown(e.code, false);
         });
     }
 
 
     private update() {
 
-        if (input.pressedMouse()) {
+        if (input.mouseLeftDown && !input.mouseRightDown) {
             this.world.setTile(this.world.objects, input.worldX, input.worldY, tiles.plant);
+        }
+
+        const cameraMovement = {x: 0, y: 0}
+        const moveSpeed = 0.2;
+        if (input.isKeyDown('KeyW'))
+            cameraMovement.y -= moveSpeed;
+        if (input.isKeyDown('KeyS'))
+            cameraMovement.y += moveSpeed;
+        if (input.isKeyDown('KeyD'))
+            cameraMovement.x += moveSpeed;
+        if (input.isKeyDown('KeyA'))
+            cameraMovement.x -= moveSpeed;
+        const lengthSq = cameraMovement.x * cameraMovement.x + cameraMovement.y * cameraMovement.y;
+        if (lengthSq > 0) {
+            const length = Math.sqrt(lengthSq);
+            camera.targetX += cameraMovement.x / length;
+            camera.targetY += cameraMovement.y / length;
         }
 
         // Update the previous input at the end of the update loop.

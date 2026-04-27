@@ -18,7 +18,7 @@ function renderGame(game: GardenGame) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    world_renderer.renderWorld(game.world, {x: input.worldX, y: input.worldY});
+    world_renderer.renderWorld(game.world, input.mouseRightDown ? undefined : {x: input.worldX, y: input.worldY});
 
 }
 
