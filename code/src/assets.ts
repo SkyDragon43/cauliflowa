@@ -38,6 +38,12 @@ export type Atlas = {
     readonly height: number;
     getTexture(texture: string): AtlasTexture;
 }
+
+/**
+ * Creates an atlas from labeled html images
+ * @param namedImages 
+ * @returns 
+ */
 function createAtlas(...namedImages: {name: string, image: HTMLImageElement}[]) : Atlas {
     const images = namedImages.map(e => e.image);
     images.push(missingTexture);
@@ -100,16 +106,22 @@ const missingAtlas: Atlas = createAtlas();
 
 
 
-const atlases = new Map<string, Atlas>();
+//const atlases = new Map<AtlasType, Atlas>();
+type AtlasList = { [s in AtlasType]: Atlas | undefined }
+const atlases: AtlasList = {} as AtlasList
 
-async function loadAtlas(prefix: string, paths: Record<string, string>) {
+async function loadAtlas(prefix: string, extension: string, paths: Record<string, string>) {
     const entries = [];
     for (const file in paths) {
         const path = paths[file];
+        if (!file.startsWith(prefix) || !file.endsWith(extension)) {
+            console.log(`Asset path '${file}' does not match the extension '${extension}' or path ${prefix}`)
+            continue;
+        }
 
         // just leave texture name by removing path and file extension
         const filename = file.substring(prefix.length);
-        const name = filename.substring(0, filename.length - ".png".length);
+        const name = filename.substring(0, filename.length - extension.length);
         entries.push({name, path});
     }
 
@@ -132,13 +144,33 @@ async function loadAtlas(prefix: string, paths: Record<string, string>) {
 // Load atlases from files
 const tiles = import.meta.glob<true, string, string>("./assets/textures/tiles/**/*.png", {import:'default', eager: true});
 
-async function loadAssets() {
-    atlases.set('tiles', await loadAtlas("./assets/textures/tiles/", tiles));
+
+export const AtlasType = {
+    TILES: 'tiles'
+} as const;
+export type AtlasType = typeof AtlasType[keyof typeof AtlasType]
+
+const atlasPaths: { [type in AtlasType]: {readonly path: string, readonly extension: string, readonly entries: Record<string, string>}} = {
+    [AtlasType.TILES]: {
+        path: "./assets/textures/tiles/",
+        extension: ".png",
+        entries: import.meta.glob<true, string, string>("./assets/textures/tiles/**/*.png", {import: 'default', eager: true})
+    }
 }
 
+/**
+ * Loads assets. This creates texture atlases
+ */
+async function loadAssets() {
+    for (const atlasDesc of Object.entries(atlasPaths)) {
+        const type = atlasDesc[0] as AtlasType;
+        const desc = atlasDesc[1];
 
-function getAtlas(name: string) {
-    return atlases.get(name) ?? missingAtlas;
+        atlases[type] = await loadAtlas(desc.path, desc.extension, desc.entries);
+    }
+}
+function getAtlas(type: AtlasType) {
+    return atlases[type] ?? missingAtlas;
 }
 
 
