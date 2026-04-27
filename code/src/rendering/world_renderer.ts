@@ -1,7 +1,7 @@
 import { mat4, vec3 } from "gl-matrix";
 import assets, { AtlasTexture, type Atlas } from "../assets";
 import tiles, { Tile } from "../garden/tiles";
-import type { World } from "../garden/world";
+import { Layer, type World } from "../garden/world";
 import { twgl } from "../twgl";
 import webgl from "../webgl";
 import camera from "./camera";
@@ -55,11 +55,16 @@ const selectedTileBuffer = twgl.createBufferInfoFromArrays(gl,
 )
 const squareBuffer = twgl.createBufferInfoFromArrays(gl, 
     {
-        vertexPosition: {numComponents:3, data: createTileVertices(0, 0, 1)},
+        vertexPosition: {numComponents:3, data: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0]},
         vertexColor: {numComponents:4, data:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
         texCoord: {numComponents:2, data:[0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]}
     }
 )
+const worldVertexBuffer = twgl.createBufferInfoFromArrays(gl, {
+    vertexPosition:{numComponents:3, data:[]},
+    vertexColor:{numComponents:4, data:[]},
+    texCoord:{numComponents:2, data:[]}
+});
 
 function addTileToBuffer(tile: Tile, textureAtlas: Atlas, x: number, y: number, depth: number, arrays: { vertexPosition: { numComponents: number; data: any[]; }; vertexColor: { numComponents: number; data: any[]; }; texCoord: { numComponents: number; data: any[]; }; }) {
 
@@ -73,7 +78,14 @@ function addTileToBuffer(tile: Tile, textureAtlas: Atlas, x: number, y: number, 
         arrays.vertexColor.data.push(...baseTileArrays.vertexColor.data);
     }
 }
-function buildWorldVertexBuffer(world: World) {
+function updateWorldVertexBuffer(world: World) {
+
+    const minTileX = Math.floor((( - webgl.canvas.width / 2) /camera.scale + renderScale * camera.x) / renderScale);
+    const minTileY = Math.floor((( - webgl.canvas.height / 2)/camera.scale + renderScale * camera.y) / renderScale);
+    const maxTileX = Math.floor(((   webgl.canvas.width / 2) /camera.scale + renderScale * camera.x) / renderScale);
+    const maxTileY = Math.floor(((   webgl.canvas.height / 2)/camera.scale + renderScale * camera.y) / renderScale);
+
+
     const arrays = {
         vertexPosition: {
             numComponents: 3,
@@ -91,19 +103,20 @@ function buildWorldVertexBuffer(world: World) {
 
     const textureAtlas = assets.getAtlas("tiles");
 
-    for (let y = world.height - 1; y >= 0; y--) {
-        const yoffset = y * world.width;
-        for (let x = world.width - 1; x >= 0; x--) {
-            const index = yoffset + x;
-            const background = tiles.tileFromId(world.background[index]);
-            const object = tiles.tileFromId(world.objects[index]);
+    for (let y = minTileY; y <= maxTileY; y++) {
+        for (let x = minTileX; x <= maxTileX; x++) {
+            
+            const background = world.getTile(Layer.BACKGROUND, x, y);
+            const object = world.getTile(Layer.OBJECTS, x, y);
 
             addTileToBuffer(background, textureAtlas, x, y, 0, arrays);
             addTileToBuffer(object, textureAtlas, x, y, 1, arrays);
         }
     }
-
-    return twgl.createBufferInfoFromArrays(webgl.gl, arrays);
+    worldVertexBuffer.numElements = arrays.vertexPosition.data.length / 3;
+    twgl.setAttribInfoBufferFromArray(gl, worldVertexBuffer.attribs!.vertexPosition, arrays.vertexPosition);
+    twgl.setAttribInfoBufferFromArray(gl, worldVertexBuffer.attribs!.vertexColor, arrays.vertexColor);
+    twgl.setAttribInfoBufferFromArray(gl, worldVertexBuffer.attribs!.texCoord, arrays.texCoord);
 }
 function buildWorldTexture(world: World) {
     const width = world.width * renderScale;
@@ -158,11 +171,40 @@ function buildWorldTexture(world: World) {
     const tileAsset = assets.getAtlas("tiles");
     gl.bindTexture(gl.TEXTURE_2D, tileAsset.atlas);
     
-    const worldBuffer = buildWorldVertexBuffer(world);
+    updateWorldVertexBuffer(world);
     
     twgl.setUniforms(posColTex, uniforms);
-    twgl.setBuffersAndAttributes(gl, posColTex, worldBuffer);
-    twgl.drawBufferInfo(gl, worldBuffer);   
+    twgl.setBuffersAndAttributes(gl, posColTex, worldVertexBuffer);
+    twgl.drawBufferInfo(gl, worldVertexBuffer);
+
+    const minTileX = Math.floor((( - webgl.canvas.width / 2) /camera.scale + renderScale * camera.x) / renderScale);
+    const minTileY = Math.floor((( - webgl.canvas.height / 2)/camera.scale + renderScale * camera.y) / renderScale);
+    const maxTileX = Math.floor(((   webgl.canvas.width / 2) /camera.scale + renderScale * camera.x) / renderScale);
+    const maxTileY = Math.floor(((   webgl.canvas.height / 2)/camera.scale + renderScale * camera.y) / renderScale);
+
+    // Draw objects
+
+    for (const obj of world.objects) {
+        if (!obj) {
+            continue;
+        }
+        if (obj.x <= minTileX || obj.x >= maxTileX || obj.y <= minTileY || obj.y >= maxTileY) {
+            continue;
+        }
+        mat4.fromTranslation(uniforms.uModelViewMatrix, vec3.fromValues(
+            obj.x * renderScale,
+            obj.y * renderScale,
+            0
+        ));
+        const color = [1,0.5,0.5,1];
+        const testBuff = selectedTileBuffer;
+        twgl.setUniforms(posColTex, uniforms);
+        twgl.setBuffersAndAttributes(gl, posColTex, testBuff);
+        twgl.drawBufferInfo(gl, testBuff);
+
+        // TODO render custom objects
+    }
+    
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
@@ -201,8 +243,8 @@ function renderWorld(world: World, selected?: {x: number, y: number}) {
 
     const worldMatrix = mat4.create();
     mat4.scale(worldMatrix, modelViewMatrix, vec3.fromValues(
-        world.width,
-        world.height,
+        world.width * renderScale,
+        world.height * renderScale,
         1
     ));
     
@@ -213,6 +255,7 @@ function renderWorld(world: World, selected?: {x: number, y: number}) {
     twgl.setBuffersAndAttributes(gl, posColTex, squareBuffer);
     twgl.drawBufferInfo(gl, squareBuffer);
 
+    // Draw selector
     if (selected !== undefined) {
         gl.bindTexture(gl.TEXTURE_2D, assets.getAtlas("tiles").atlas);
         mat4.translate(modelViewMatrix, modelViewMatrix, vec3.fromValues(

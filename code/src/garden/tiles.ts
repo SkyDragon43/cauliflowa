@@ -6,6 +6,12 @@ const tileList: Tile[] = new Array();
 let id: number = 0;
 
 
+export type TileObject = {
+    x: number,
+    y: number,
+    update(world: World): void;
+}
+
 export class Tile {
     readonly id: number;
     readonly name: string;
@@ -29,6 +35,7 @@ export default {
     plant: newTile("plant")
 }
 import self from "./tiles.ts";
+import type { World } from "./world.ts";
 
 function tileFromId(id: number) {
     return tileList[id] ?? self.air;

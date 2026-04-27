@@ -1,36 +1,81 @@
-import tiles, { Tile } from "./tiles";
+import tiles, { Tile, type TileObject } from "./tiles";
+
+
+export const Layer ={
+    BACKGROUND: 0,
+    GROUND: 1,
+    OBJECTS: 2,
+    FOREGROUND: 3
+} as const;
+export type Layer = typeof Layer[keyof typeof Layer];
+export const LAYER_COUNT = Object.keys(Layer).length;
+
 
 export class World {
 
     readonly width;
     readonly height;
 
-    readonly background: number[];
-    readonly ground: number[];
-    readonly objects: number[];
+    readonly tiles: number[]
+    readonly objects: (TileObject | null)[]
     
     constructor(width: number, height: number) {
         this.width = width;
         this.height = height;
+        WebGL2RenderingContext.ACTIVE_ATTRIBUTES
+        
+        this.tiles = new Array(LAYER_COUNT * width * height);
+        this.objects = new Array(width * height).fill(null);
+    }
 
-        this.background = new Array(width * height);
-        this.ground = new Array(width * height);
-        this.objects = new Array(width * height);
+
+
+    public update() {
+        for (let x = 0; x < this.width; x++) {
+            for (let y = 0; y < this.height; y++) {
+                const obj = this.objects[y * this.width + x];
+                if (!obj) {
+                    continue;
+                }
+                if (obj.x !== x || obj.y !== y) {
+                    this.objects[y * this.width + x] = null;
+                    continue;
+                }
+                obj.update(this);
+            }
+        }
     }
 
     
 
-    public getTile(x: number, y: number) {
+    public getObject(x: number, y: number) {
         if (x < 0 || x >= this.width || y < 0 || y >= this.height) {
-            return tiles.air;
+            return null;
         }
-        return tiles.tileFromId(this.background[y * this.width + x]);
+        return this.objects[y * this.width + x] ?? null;
     }
-    public setTile(layer: number[], x: number, y: number, tile: Tile) {
-        if (x < 0 || x >= this.width || y < 0 || y >= this.height) {
+    public setObject(x: number, y: number, obj: TileObject) {
+        if (x < 0 || x >= this.width || y < 0 || y >= this.height || !Number.isInteger(x) || !Number.isInteger(y)) {
             return false;
         }
-        layer[y * this.width + x] = tile.id;
+        this.objects[y * this.width + x] = obj;
+        obj.x = x;
+        obj.y = y;
+        return true;
+    }
+    public getTile(layer: Layer, x: number, y: number) {
+        if (x < 0 || x >= this.width || y < 0 || y >= this.height || layer < 0 || layer >= LAYER_COUNT) {
+            return tiles.air;
+        }
+        return tiles.tileFromId(this.tiles[layer * this.width * this.height + y * this.width + x]);
+    }
+    public setTile(layer: Layer, x: number, y: number, tile: Tile) {
+        if (x < 0 || x >= this.width || y < 0 || y >= this.height || layer < 0 || layer >= LAYER_COUNT) {
+            return false;
+        }
+        this.tiles[layer * this.width * this.height + y * this.width + x] = tile.id;
         return true;
     }
 }
+
+export default {LAYER_COUNT, Layer}

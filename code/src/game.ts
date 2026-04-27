@@ -1,5 +1,6 @@
+import { Plant } from "./garden/objects/plant";
 import tiles from "./garden/tiles";
-import { World } from "./garden/world";
+import { Layer, World } from "./garden/world";
 import input from "./input";
 import toolbar from "./inventory/toolbar";
 import camera from "./rendering/camera";
@@ -31,7 +32,7 @@ export class GardenGame {
         
         for (let x = 0; x < 40; x++) {
             for (let y = 0; y < 20; y++) {
-                this.world.setTile(this.world.background, x, y, tiles.grass);
+                this.world.setTile(Layer.BACKGROUND, x, y, tiles.grass);
             }
         }
 
@@ -97,7 +98,8 @@ export class GardenGame {
     private update() {
 
         if (input.mouseLeftDown && !input.mouseRightDown && webgl.canvas.hovered) {
-            this.world.setTile(this.world.objects, input.tileX, input.tileY, tiles.plant);
+            this.world.setObject(input.tileX, input.tileY, new Plant());
+            //this.world.setTile(Layer.OBJECTS, input.tileX, input.tileY, tiles.plant);
         }
 
         const cameraMovement = {x: 0, y: 0}
@@ -116,6 +118,8 @@ export class GardenGame {
             camera.targetX += cameraMovement.x / length;
             camera.targetY += cameraMovement.y / length;
         }
+
+        this.world.update();
 
         // Update the previous input at the end of the update loop.
         input.updatePrevious();
