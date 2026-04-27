@@ -51,39 +51,65 @@ body {
   display: flex;
   width: 100%;
 
+  pointer-events: none;
+
+
   justify-content: center;
 
   bottom: 0;
   div {
-
-
-
     margin: 10px;
+    pointer-events: auto;
   }
 
   input[type="checkbox"] {
     appearance: none;
+    position: relative;
     border-image: url("./assets/textures/ui/frame.png");
-    border-image-slice: 3 fill;
-    border-image-width: calc(var(--pixel-size) * 3);
+    border-image-slice: 4 fill;
+    border-image-width: calc(var(--pixel-size) * 4);
     background: none;
-    
-    width: 64px;
-    height: 64px;
+
+    width: 70px;
+    height: 70px;
     margin: 5px;
 
     transition: scale ease-in-out 20ms;
+    &::after {
+      content: "";
+      position: absolute;
+      background-size: contain;
+
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+
+      width: calc(var(--pixel-size) * 12);
+      height: calc(var(--pixel-size) * 12);
+    }
+    &[value="plant"]::after {
+      background-image: url("./assets/textures/ui/icons/plant.png");
+    }
+    &[value="water"]::after {
+      background-image: url("./assets/textures/ui/icons/water.png");
+    }
+    &[value="trash"]::after {
+      background-image: url("./assets/textures/ui/icons/trash.png");
+    }
+
 
     &:hover {
       border-image: url("./assets/textures/ui/frame_hover.png");
-      border-image-slice: 3 fill;
-      border-image-width: calc(var(--pixel-size) * 3);
+      border-image-slice: 4 fill;
+      border-image-width: calc(var(--pixel-size) * 4);
       border-image-repeat: stretch;
+
+      scale: 1.05;
     }
     &:active {
       border-image: url("./assets/textures/ui/frame_hover.png");
-      border-image-slice: 3 fill;
-      border-image-width: calc(var(--pixel-size) * 3);
+      border-image-slice: 4 fill;
+      border-image-width: calc(var(--pixel-size) * 4);
       border-image-repeat: stretch;
 
       border-color: rebeccapurple;
@@ -92,8 +118,8 @@ body {
     }
     &:checked {
       border-image: url("./assets/textures/ui/frame_pressed.png");
-      border-image-slice: 3 fill;
-      border-image-width: calc(var(--pixel-size) * 3);
+      border-image-slice: 4 fill;
+      border-image-width: calc(var(--pixel-size) * 4);
       border-image-repeat: stretch;
 
       scale: 0.98;

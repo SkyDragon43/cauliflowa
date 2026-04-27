@@ -16,10 +16,13 @@ function createToolboar(): HTMLElement {
     toolbarElement.appendChild(container);
 
 
-    for (let i = 0; i < 5; i++) {
+    const toolbar = ['plant', 'water', 'trash'];
+    for (const action of toolbar) {
         const button: HTMLInputElement = document.createElement('input');
         button.type = 'checkbox';
         button.name = 'toolbar';
+        button.value = action;
+
         button.onclick = () => {
             
             if (!button.checked) {

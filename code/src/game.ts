@@ -35,7 +35,6 @@ export class GardenGame {
             }
         }
 
-        
         document.addEventListener('touchmove', function (event) {
              { event.preventDefault(); }
         }, { passive: false });
@@ -97,7 +96,7 @@ export class GardenGame {
 
     private update() {
 
-        if (input.mouseLeftDown && !input.mouseRightDown) {
+        if (input.mouseLeftDown && !input.mouseRightDown && webgl.canvas.hovered) {
             this.world.setTile(this.world.objects, input.tileX, input.tileY, tiles.plant);
         }
 

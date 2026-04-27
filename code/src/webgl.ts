@@ -1,9 +1,12 @@
 import * as twgl from "twgl.js";
 
 
+interface HTMLGameCanvas extends HTMLCanvasElement {
+    readonly hovered: boolean;
+}
 // Initialize resizing canvas
-const canvas: HTMLCanvasElement = (function (): HTMLCanvasElement {
-    let canvas: HTMLCanvasElement = document.createElement('canvas');
+const canvas: HTMLGameCanvas = (function (): HTMLGameCanvas {
+    const canvas: HTMLGameCanvas = document.createElement('canvas') as HTMLGameCanvas;
     //set id of canvas
     canvas.id = "canvas";
 
@@ -17,7 +20,16 @@ const canvas: HTMLCanvasElement = (function (): HTMLCanvasElement {
         canvas.height = window.innerHeight;
     });
 
-    return canvas;
+    const mutableCanvas = canvas as { hovered: boolean };
+    mutableCanvas.hovered = false;
+    canvas.addEventListener('mouseenter', (_) => {
+        mutableCanvas.hovered = true;
+    });
+    canvas.addEventListener('mouseleave', (_) => {
+        mutableCanvas.hovered = false;
+    });
+
+    return canvas as HTMLGameCanvas;
 })();
 const gl: WebGL2RenderingContext = canvas.getContext('webgl2', {
     'antialias': false,
