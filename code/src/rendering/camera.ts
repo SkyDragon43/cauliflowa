@@ -14,7 +14,7 @@ export default camera
  */
 function updateCamera() {
     
-    camera.x += (camera.targetX - camera.x) * 0.5;
-    camera.y += (camera.targetY - camera.y) * 0.5;
+    camera.x += (camera.targetX - camera.x) * 0.25;
+    camera.y += (camera.targetY - camera.y) * 0.25;
 }
 

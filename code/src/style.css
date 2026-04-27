@@ -15,6 +15,8 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  --pixel-size: 4px;
+
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
@@ -24,6 +26,11 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* For pixel graphics */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -ms-interpolation-mode: nearest-neighbor;
 
   @media (max-width: 1024px) {
     font-size: 16px;
@@ -37,6 +44,64 @@ body {
 
   width: 100%;
   height: 100%;
+}
+
+#toolbar {
+  position: absolute;
+  display: flex;
+  width: 100%;
+
+  justify-content: center;
+
+  bottom: 0;
+  div {
+
+
+
+    margin: 10px;
+  }
+
+  input[type="checkbox"] {
+    appearance: none;
+    border-image: url("./assets/textures/ui/frame.png");
+    border-image-slice: 3 fill;
+    border-image-width: calc(var(--pixel-size) * 3);
+    background: none;
+    
+    width: 64px;
+    height: 64px;
+    margin: 5px;
+
+    transition: scale ease-in-out 20ms;
+
+    &:hover {
+      border-image: url("./assets/textures/ui/frame_hover.png");
+      border-image-slice: 3 fill;
+      border-image-width: calc(var(--pixel-size) * 3);
+      border-image-repeat: stretch;
+    }
+    &:active {
+      border-image: url("./assets/textures/ui/frame_hover.png");
+      border-image-slice: 3 fill;
+      border-image-width: calc(var(--pixel-size) * 3);
+      border-image-repeat: stretch;
+
+      border-color: rebeccapurple;
+
+      scale: 0.95;
+    }
+    &:checked {
+      border-image: url("./assets/textures/ui/frame_pressed.png");
+      border-image-slice: 3 fill;
+      border-image-width: calc(var(--pixel-size) * 3);
+      border-image-repeat: stretch;
+
+      scale: 0.98;
+    }
+    &:active {
+      scale: 0.95;
+    }
+  }
 }
 
 

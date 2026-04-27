@@ -1,6 +1,7 @@
 import tiles from "./garden/tiles";
 import { World } from "./garden/world";
 import input from "./input";
+import toolbar from "./inventory/toolbar";
 import camera from "./rendering/camera";
 import renderer from "./rendering/renderer";
 import world_renderer from "./rendering/world_renderer";
@@ -14,7 +15,6 @@ export class GardenGame {
     
     readonly #element: HTMLDivElement;
 
-
     readonly world: World;
 
     constructor(game: HTMLDivElement) {
@@ -24,6 +24,8 @@ export class GardenGame {
 
         // Add canvas to game element
         this.#element.appendChild(webgl.canvas);
+        this.#element.appendChild(toolbar.getElement());
+
 
         this.world = new World(40, 20);
         
