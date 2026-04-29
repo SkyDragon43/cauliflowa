@@ -50,7 +50,7 @@ body {
   pointer-events: none;
   position: absolute;
   z-index: 100;
-  border-image: url('./assets/textures/ui/frame_slim.png');
+  border-image: url('../assets/textures/ui/frame_slim.png');
   border-image-slice: 1 fill;
   border-image-width: calc(var(--pixel-size) * 1);
   padding: calc(var(--pixel-size) * 2);
@@ -65,7 +65,7 @@ body {
 input[type='checkbox'].toggle {
   appearance: none;
   position: relative;
-  border-image: url('./assets/textures/ui/frame.png');
+  border-image: url('../assets/textures/ui/frame.png');
   border-image-slice: 4 fill;
   border-image-width: calc(var(--pixel-size) * 4);
   background: none;
@@ -85,7 +85,7 @@ input[type='checkbox'].toggle {
   }
 
   &:hover {
-    border-image: url('./assets/textures/ui/frame_hover.png');
+    border-image: url('../assets/textures/ui/frame_hover.png');
     border-image-slice: 4 fill;
     border-image-width: calc(var(--pixel-size) * 4);
     border-image-repeat: stretch;
@@ -93,7 +93,7 @@ input[type='checkbox'].toggle {
     scale: 1.05;
   }
   &:active {
-    border-image: url('./assets/textures/ui/frame_hover.png');
+    border-image: url('../assets/textures/ui/frame_hover.png');
     border-image-slice: 4 fill;
     border-image-width: calc(var(--pixel-size) * 4);
     border-image-repeat: stretch;
@@ -103,7 +103,7 @@ input[type='checkbox'].toggle {
     scale: 0.95;
   }
   &:checked {
-    border-image: url('./assets/textures/ui/frame_pressed.png');
+    border-image: url('../assets/textures/ui/frame_pressed.png');
     border-image-slice: 4 fill;
     border-image-width: calc(var(--pixel-size) * 4);
     border-image-repeat: stretch;
@@ -125,7 +125,7 @@ input[type='checkbox'].toggle {
 
   & > div {
     position: relative;
-    border-image: url('./assets/textures/ui/frame.png');
+    border-image: url('../assets/textures/ui/frame.png');
     border-image-slice: 4 fill;
     border-image-width: calc(var(--pixel-size) * 4);
 
@@ -137,7 +137,7 @@ input[type='checkbox'].toggle {
     &::after {
       position: absolute;
       content: '';
-      border-image: url('./assets/textures/ui/frame.png');
+      border-image: url('../assets/textures/ui/frame.png');
       border-image-slice: 3;
       border-image-width: calc(var(--pixel-size) * 3);
 
@@ -163,11 +163,11 @@ input[type='checkbox'].toggle {
         &::after {
           width: calc(var(--pixel-size) * 10);
           height: calc(var(--pixel-size) * 10);
-          background-image: url('./assets/textures/ui/icons/seeds/unknown.png');
+          background-image: url('../assets/textures/ui/icons/seeds/unknown.png');
         }
         &[value='daffodil'] {
           &::after {
-            background-image: url('./assets/textures/ui/icons/seeds/daffodil.png');
+            background-image: url('../assets/textures/ui/icons/seeds/daffodil.png');
           }
         }
       }
@@ -195,13 +195,13 @@ input[type='checkbox'].toggle {
     margin: 5px;
 
     &[value='plant']::after {
-      background-image: url('./assets/textures/ui/icons/plant.png');
+      background-image: url('../assets/textures/ui/icons/plant.png');
     }
     &[value='water']::after {
-      background-image: url('./assets/textures/ui/icons/water.png');
+      background-image: url('../assets/textures/ui/icons/water.png');
     }
     &[value='trash']::after {
-      background-image: url('./assets/textures/ui/icons/trash.png');
+      background-image: url('../assets/textures/ui/icons/trash.png');
     }
   }
 }
