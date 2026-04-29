@@ -6,6 +6,7 @@ import { MathUtil, MatrixStack } from '../math_util';
 import webgl, { gl, twgl } from '../webgl';
 import camera from './camera';
 import object_renderer from './object_renderer';
+import spriteRenderer from './sprite_renderer';
 
 const renderScale = 32;
 const baseTileArrays = {
@@ -31,7 +32,7 @@ const worldImageInfo = {
 };
 const fbo = gl.createFramebuffer();
 
-function createTileTexCoords(tileTexture: AtlasTexture, _atlas: Atlas) {
+function createTileTexCoords(tileTexture: AtlasTexture) {
   const tileUV = baseTileArrays.texCoord.data.map((v, i) => {
     const index = i % 2;
     if (index == 0) {
@@ -54,22 +55,6 @@ function createTileVertices(x: number, y: number, depth: number) {
   return tileVertices;
 }
 
-const selectedTileBuffer = twgl.createBufferInfoFromArrays(gl, {
-  vertexPosition: { numComponents: 3, data: createTileVertices(0, 0, 20) },
-  vertexColor: {
-    numComponents: 4,
-    data: [
-      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    ],
-  },
-  texCoord: {
-    numComponents: 2,
-    data: createTileTexCoords(
-      assets.getAtlas('tiles').getTexture('selected_tile'),
-      assets.getAtlas('tiles'),
-    ),
-  },
-});
 const squareBuffer = twgl.createBufferInfoFromArrays(gl, {
   vertexPosition: {
     numComponents: 3,
@@ -130,9 +115,7 @@ function addTileToBuffer(
     const tileTexture = textureAtlas.getTexture(tile.name);
 
     arrays.vertexPosition.data.push(...createTileVertices(x, y, depth));
-    arrays.texCoord.data.push(
-      ...createTileTexCoords(tileTexture, textureAtlas),
-    );
+    arrays.texCoord.data.push(...createTileTexCoords(tileTexture));
     arrays.vertexColor.data.push(...baseTileArrays.vertexColor.data);
   }
 }
@@ -370,22 +353,18 @@ function renderWorld(world: World, selected?: { x: number; y: number }) {
 
   // Draw selector
   if (selected !== undefined) {
-    gl.bindTexture(gl.TEXTURE_2D, assets.getAtlas('tiles').atlas);
-    mat4.translate(
-      modelViewMatrix,
-      modelViewMatrix,
-      vec3.fromValues(
-        Math.floor((selected.x - renderBounds.minTileX) * renderScale),
-        Math.floor((selected.y - renderBounds.minTileY) * renderScale),
-        0,
-      ),
+    spriteRenderer.begin(projectionMatrix, modelViewMatrix);
+    spriteRenderer.drawAtlasTexture(
+      assets.getAtlas('tiles').getTexture('selected_tile'),
+      {
+        x: Math.floor((selected.x - renderBounds.minTileX) * renderScale),
+        y: Math.floor((selected.y - renderBounds.minTileY) * renderScale),
+        w: renderScale,
+        h: renderScale,
+      },
+      { depth: 1 },
     );
-    twgl.setUniforms(posColTex, {
-      uModelViewMatrix: modelViewMatrix,
-      uProjectionMatrix: projectionMatrix,
-    });
-    twgl.setBuffersAndAttributes(gl, posColTex, selectedTileBuffer);
-    twgl.drawBufferInfo(gl, selectedTileBuffer);
+    spriteRenderer.end();
   }
 }
 

@@ -33,10 +33,12 @@ export type Rectangle = {
 export type DrawOptions = {
   src?: Rectangle;
   color?: vec4;
+  depth?: number;
 };
 const defaultOptions = {
   src: { x: 0, y: 0, w: 1, h: 1 },
   color: vec4.fromValues(1, 1, 1, 1),
+  depth: 0,
 };
 const spriteRenderer = {
   drawAtlasTexture(
@@ -48,6 +50,7 @@ const spriteRenderer = {
 
     const color = options.color ?? defaultOptions.color;
     const src = options.src ?? defaultOptions.src;
+    const depth = options.depth ?? defaultOptions.depth;
 
     const scaleX = texture.width * src.w;
     const scaleY = texture.height * src.h;
@@ -71,9 +74,9 @@ const spriteRenderer = {
     mat4.translate(
       spriteMatrix,
       spriteMatrix,
-      vec3.fromValues(dest.x, dest.y, 0),
+      vec3.fromValues(dest.x, dest.y, depth),
     );
-    mat4.scale(spriteMatrix, spriteMatrix, vec3.fromValues(dest.w, dest.h, 0));
+    mat4.scale(spriteMatrix, spriteMatrix, vec3.fromValues(dest.w, dest.h, 1));
     const uniforms = {
       uProjectionMatrix: projectionMatrix,
       uModelViewMatrix: spriteMatrix,
