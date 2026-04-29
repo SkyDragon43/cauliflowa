@@ -8,6 +8,7 @@ import { MathUtil } from "./math_util";
 import { twgl } from "./twgl";
 import webgl from "./webgl";
 
+// A fallback texture to be used if a texter can not be found.
 const missingTexture = await (async () => {
     const image = new Image();
     image.src = missingSrc
@@ -15,12 +16,20 @@ const missingTexture = await (async () => {
 })();
 
 
+/**
+ * TextreMeta is defined by a `.json` file with the same name of the image it is attached to in the same directory. This can be used to have one texture hold multiple subtextures in a grid. (as with used with plants rn)
+ */
 type TextureMeta = {
     size?: [number, number],
     offset?: [number, number],
     grid?: [number, number]
 }
 
+/**
+ * Returns if any arbitrary object is a texture meta
+ * @param obj The object to test
+ * @returns Whether or not the obj is a {@link TextureMeta}
+ */
 function isTextureMeta(obj: any): obj is TextureMeta {
     if (!obj) return false;
 
@@ -40,6 +49,9 @@ function isTextureMeta(obj: any): obj is TextureMeta {
     return validDimensions && validGrid && validOffset;
 }
 
+/**
+ * A sub text defines a region in an overall texture. The coordinates in this are already normallized.
+ */
 export type SubTexture = {
     readonly x: number;
     readonly y: number;
@@ -48,6 +60,9 @@ export type SubTexture = {
 
     readonly texture: WebGLTexture;
 }
+/**
+ * Represents a subtexture of an atlas with potentially attached texture meta. Can also have multiple child subtextures. 
+ */
 export class AtlasTexture implements SubTexture {
     readonly x: number;
     readonly y: number;
@@ -89,12 +104,21 @@ export class AtlasTexture implements SubTexture {
         this.subtextures = subtextures;
     }
 }
+/**
+ * Represents a texture atlas with a fallback texture
+ */
 export type Atlas = {
     readonly atlas: WebGLTexture;
     readonly textures: Map<string, AtlasTexture>;
     readonly missing: AtlasTexture;
     readonly width: number;
     readonly height: number;
+
+    /**
+     * Gets a texture specified by its name. If no texture could be found, returns the fallback texture.
+     * @param texture The texture name
+     * @returns An {@link AtlasTexture} representing the texture or the fallback/missing texture
+     */
     getTexture(texture: string): AtlasTexture;
 }
 

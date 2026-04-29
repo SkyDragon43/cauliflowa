@@ -4,7 +4,7 @@ import * as twgl from "twgl.js";
 interface HTMLGameCanvas extends HTMLCanvasElement {
     readonly hovered: boolean;
 }
-// Initialize resizing canvas
+// Initialize resizing canvas, to draw on
 const canvas: HTMLGameCanvas = (function (): HTMLGameCanvas {
     const canvas: HTMLGameCanvas = document.createElement('canvas') as HTMLGameCanvas;
     //set id of canvas
@@ -31,22 +31,36 @@ const canvas: HTMLGameCanvas = (function (): HTMLGameCanvas {
 
     return canvas as HTMLGameCanvas;
 })();
+
+// Get the webgl context of the canvas to use to draw to it.
 const gl: WebGL2RenderingContext = canvas.getContext('webgl2', {
     'antialias': false,
-    'alpha': false
+    'alpha': false // Prevents the canvas from being see-thorugh, could turn back on
 })!;
 
+// Collect vertex shaders from asssets
 const vertexShaders = import.meta.glob<true, string, {default:string}>("./assets/shaders/*.vsh", {'query': '?raw', eager: true });
+// Collect fragment shaders from assets
 const fragmentShaders = import.meta.glob<true, string, {default:string}>("./assets/shaders/*.fsh", {'query': '?raw', eager: true });
+// Cache/store shader programs that are already loaded.
 const shaderCache = new Map<string, twgl.ProgramInfo>();
+
 
 const RenderType = {
     POS_COLOR_TEXTURE: 'pos_color_texture',
     POS_COLOR: 'pos_color',
     POS_COLOR_TEXTURE_TRANSFORM: 'pos_color_texture_transform',
 } as const
+/**
+ * A render type is a shader program that can be used to draw to the canvas. Each render type is defined by a vertex shader (.vsh) and fragment shader (.fsh) in the `./assets/shaders` folder. This format was based on how minecraft organizes its shaders.
+ */
 export type RenderType = typeof RenderType[keyof typeof RenderType] 
 
+/**
+ * Gets the shader program associated with the specified render type.
+ * @param name The name of the render type.
+ * @returns A shader program created with twgl.
+ */
 function getShader(name: RenderType) {
     if (name in shaderCache) {
         return shaderCache.get(name)!;
