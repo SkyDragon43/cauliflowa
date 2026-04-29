@@ -112,5 +112,69 @@ function setMousePos(x: number, y: number) {
   input.tileY = Math.floor(input.worldY);
 }
 
+// SETUP LISTENERS
+window.addEventListener('keydown', (e) => {
+  input.setKeyDown(e.code, true);
+});
+window.addEventListener('keyup', (e) => {
+  input.setKeyDown(e.code, false);
+});
+window.addEventListener(
+  'contextmenu',
+  (e) => {
+    // Prevent rightclick menu
+    e.preventDefault();
+  },
+  { passive: false },
+);
+window.addEventListener(
+  'mousedown',
+  (e) => {
+    if (e.button === 0) {
+      // left click
+      input.setMouseLeftDown(true);
+    } else if (e.button === 2) {
+      // right click
+      input.setMouseRightDown(true);
+    }
+    e.preventDefault();
+  },
+  { passive: false },
+);
+window.addEventListener(
+  'mouseup',
+  (e) => {
+    if (e.button === 0) {
+      // left click
+      input.setMouseLeftDown(false);
+    } else if (e.button === 2) {
+      // right click
+      input.setMouseRightDown(false);
+    }
+    e.preventDefault();
+  },
+  { passive: false },
+);
+
+//Move camera
+window.addEventListener('mousemove', (e) => {
+  input.setMousePos(e.clientX, e.clientY);
+  if (input.mouseRightDown) {
+    // drag
+    camera.targetX -= e.movementX / world_renderer.renderScale / camera.scale;
+    camera.targetY -= e.movementY / world_renderer.renderScale / camera.scale;
+  }
+});
+//Scale camera
+window.addEventListener('wheel', (e) => {
+  input.setMousePos(e.clientX, e.clientY);
+  const targetX = input.worldX;
+  const targetY = input.worldY;
+  const delta = e.deltaY;
+
+  const factor = Math.pow(2, -delta / 100);
+  camera.zoom(factor, targetX, targetY);
+});
+
 export const prevInput = previous as Input;
 export default input as CurrentInput;
