@@ -1,5 +1,6 @@
 import type { GardenGame } from "../game";
 import { InteractMode } from "../input";
+import inventory from "./inventory";
 
 
 
@@ -26,9 +27,15 @@ function createToolboar(game: GardenGame): HTMLElement {
             
             if (!button.checked) {
                 game.interact_mode = InteractMode.NONE;
+                game.setActiveMenu(undefined);
                 return;
             } else {
                 game.interact_mode = action;
+                if (action === 'plant') {
+                    game.setActiveMenu(inventory.getElement());
+                } else {
+                    game.setActiveMenu(undefined);
+                }
             }
             // Uncheck siblings
             if (button.parentElement !== null) {

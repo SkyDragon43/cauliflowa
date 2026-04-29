@@ -1,6 +1,8 @@
 
 const plants = {
-    DAFFODIL: 'daffodil'
+    DAFFODIL: 'daffodil',
+    CARROT: 'carrot',
+    TOMATO: 'tomato'
 } as const
 export type PlantType = typeof plants[keyof typeof plants];
 

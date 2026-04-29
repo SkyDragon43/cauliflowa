@@ -135,8 +135,11 @@ export class GardenGame {
                 case InteractMode.NONE:
                     break;
                 case InteractMode.PLANT:
-                    this.world.setObject(input.tileX, input.tileY, new Plant('daffodil'));
-                    this.world.setTile(Layer.OBJECTS, input.tileX, input.tileY, tiles.plant);
+                    const selectedPlant = inventory.getSelectedPlant();
+                    if (selectedPlant) {
+                        this.world.setObject(input.tileX, input.tileY, new Plant(selectedPlant));
+                        this.world.setTile(Layer.OBJECTS, input.tileX, input.tileY, tiles.plant);
+                    }
                     break;
                 case InteractMode.WATER:
                     const obj = this.world.getObject(input.tileX, input.tileY);
@@ -150,14 +153,6 @@ export class GardenGame {
                     break;
             }
         }
-        if (input.keyPressed('KeyE')) {
-            const i = inventory.getElement();
-            if (this.#active_menu === i) {
-                this.setActiveMenu(undefined);
-            } else if (!this.#active_menu) {
-                this.setActiveMenu(i);
-            }
-        } 
 
         const cameraMovement = {x: 0, y: 0}
         const moveSpeed = 0.2;

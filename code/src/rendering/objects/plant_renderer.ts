@@ -34,10 +34,12 @@ export function renderPlant(projection: mat4, matrixStrack: MatrixStack, obj: Pl
         0);
     spriteRenderer.begin(projection, matrixStrack.getMatrix());
 
-    const phase = Math.floor(obj.age * 7);
+    
     
     const atlas = assets.getAtlas('tiles');
-    spriteRenderer.drawAtlasTexture(atlas.getTexture('plants/daffodil').subtextures[phase], {
+    const plantTexture = atlas.getTexture(`plants/${obj.plantType}`);
+    const phase = Math.floor(obj.age * (plantTexture.meta!.grid![1] - 1));
+    spriteRenderer.drawAtlasTexture(plantTexture.subtextures[phase], {
         x: 0, y:0, w:1, h:1
     });
 

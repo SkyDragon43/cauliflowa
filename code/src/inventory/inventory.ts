@@ -1,13 +1,17 @@
 import type { GameHTMLMenu, GardenGame } from "../game";
-import plants from "../garden/plants";
+import plants, { type PlantType } from "../garden/plants";
 import { type TooltipDisplay } from "../tooltip";
 
 
 
 
 const element = createElement();
+var selectedPlant: undefined | PlantType = undefined;
 const inventory = {
-    getElement
+    getElement,
+    getSelectedPlant() {
+        return selectedPlant;
+    }
 }
 
 function getElement() : GameHTMLMenu {
@@ -39,6 +43,14 @@ function createElement(): GameHTMLMenu {
         (button as unknown as TooltipDisplay).tooltip = plantType;
 
         button.onclick = () => {
+
+            if (!button.checked) {
+                selectedPlant = undefined;
+                return;
+            } else {
+                selectedPlant = plantType;
+            }
+
             // Uncheck siblings
             if (button.parentElement !== null) {
                 const children = button.parentElement.children;
