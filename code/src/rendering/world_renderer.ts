@@ -3,13 +3,10 @@ import assets, { AtlasTexture, type Atlas } from "../assets";
 import { Tile } from "../garden/tiles";
 import { Layer, type World } from "../garden/world";
 import { MathUtil, MatrixStack } from "../math_util";
-import { twgl } from "../twgl";
-import webgl from "../webgl";
+import webgl, { gl, twgl } from "../webgl";
 import camera from "./camera";
 import object_renderer from "./object_renderer";
 
-
-const gl = webgl.gl;
 
 const renderScale = 32;
 const baseTileArrays = {

@@ -1,12 +1,17 @@
+/**
+ * Helper module for drawing with webgl.
+ */
+
+
+export * as twgl from "twgl.js";
 import * as twgl from "twgl.js";
 
-
-interface HTMLGameCanvas extends HTMLCanvasElement {
+interface WebGLCanvas extends HTMLCanvasElement {
     readonly hovered: boolean;
 }
 // Initialize resizing canvas, to draw on
-const canvas: HTMLGameCanvas = (function (): HTMLGameCanvas {
-    const canvas: HTMLGameCanvas = document.createElement('canvas') as HTMLGameCanvas;
+const canvas: WebGLCanvas = (function (): WebGLCanvas {
+    const canvas: WebGLCanvas = document.createElement('canvas') as WebGLCanvas;
     //set id of canvas
     canvas.id = "canvas";
 
@@ -29,11 +34,11 @@ const canvas: HTMLGameCanvas = (function (): HTMLGameCanvas {
         mutableCanvas.hovered = false;
     });
 
-    return canvas as HTMLGameCanvas;
+    return canvas as WebGLCanvas;
 })();
 
 // Get the webgl context of the canvas to use to draw to it.
-const gl: WebGL2RenderingContext = canvas.getContext('webgl2', {
+export const gl: WebGL2RenderingContext = canvas.getContext('webgl2', {
     'antialias': false,
     'alpha': false // Prevents the canvas from being see-thorugh, could turn back on
 })!;
@@ -72,6 +77,5 @@ function getShader(name: RenderType) {
     shaderCache.set(name, program);
     return program;
 }
-
 
 export default { getShader, gl, canvas }

@@ -1,3 +1,7 @@
+/**
+ * Main entry point.
+ */
+
 import './style.css';
 
 import assets from './assets.ts';

@@ -1,10 +1,7 @@
-import * as twgl from "twgl.js";
 import type { GardenGame } from "../game";
 import input, { InteractMode } from "../input";
-import webgl from "../webgl";
+import webgl, { gl, twgl } from "../webgl";
 import world_renderer from "./world_renderer";
-
-const gl = webgl.gl;
 
 const shaderProgram: twgl.ProgramInfo = webgl.getShader("pos_color");
 const posColTex: twgl.ProgramInfo = webgl.getShader("pos_color_texture");

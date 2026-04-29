@@ -5,10 +5,9 @@
 import potpack from "potpack";
 import missingSrc from "./assets/missing.png";
 import { MathUtil } from "./math_util";
-import { twgl } from "./twgl";
-import webgl from "./webgl";
+import { gl, twgl } from "./webgl";
 
-// A fallback texture to be used if a texter can not be found.
+// A fallback texture to be used if a texture can not be found.
 const missingTexture = await (async () => {
     const image = new Image();
     image.src = missingSrc
@@ -128,6 +127,7 @@ export type Atlas = {
  * @returns 
  */
 function createAtlas(...namedImages: {name: string, image: HTMLImageElement, meta: TextureMeta | undefined}[]) : Atlas {
+    // Add a the fallback missing texture
     namedImages = [...namedImages, {name: '__missing__', image: missingTexture, meta: undefined}];
     const boxes = namedImages.map((img, i) => {return {
         w: img.image.width, 
@@ -144,7 +144,7 @@ function createAtlas(...namedImages: {name: string, image: HTMLImageElement, met
     const width = MathUtil.nextPowerOf2(status.w);
     const height = MathUtil.nextPowerOf2(status.h);
 
-    // Create the canvas to draw the atlas on & popluate map
+    // Create the canvas to draw the atlas
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -158,8 +158,7 @@ function createAtlas(...namedImages: {name: string, image: HTMLImageElement, met
         ctx.drawImage(box.entry.image, box.x, box.y, box.w, box.h);
     }
 
-    //Create gl image
-    const gl = webgl.gl;
+    //Create gl image using the canvas as the source
     const texture = twgl.createTexture(gl, {
         'src': canvas, 
         'mag': gl.NEAREST, 
@@ -186,17 +185,37 @@ function createAtlas(...namedImages: {name: string, image: HTMLImageElement, met
     return atlas;
 }
 
-// Default atlas it just has a missing texture
+// Fallback atlas it just has a missing texture
 const missingAtlas: Atlas = createAtlas();
 
+// Atlas types
+export const AtlasType = {
+    TILES: 'tiles'
+} as const;
+export type AtlasType = typeof AtlasType[keyof typeof AtlasType]
 
-
-//const atlases = new Map<AtlasType, Atlas>();
 type AtlasList = { [s in AtlasType]: Atlas | undefined }
 const atlases: AtlasList = {} as AtlasList
 
+// Map each atlas type to its files
+const atlasPaths: { [type in AtlasType]: {readonly path: string, readonly extension: string, readonly entries: Record<string, string>}} = {
+    [AtlasType.TILES]: {
+        path: "./assets/textures/tiles/",
+        extension: ".png",
+        entries: import.meta.glob<true, string, string>("./assets/textures/tiles/**/*.png", {import: 'default', eager: true})
+    }
+}
+
+// load all texture metas
 const textureMetas = import.meta.glob<true, string, string>("./assets/textures/**/*.json", {import: 'default', eager: true})
 
+/**
+ * Loads creates an atlas map from files. Each image's name in the resulting atlas is the name of the source file with the prefix and extension removed.
+ * @param prefix 
+ * @param extension 
+ * @param paths 
+ * @returns An {@link Atlas}
+ */
 async function loadAtlas(prefix: string, extension: string, paths: Record<string, string>) {
     const entries: {name: string, path: string, meta: TextureMeta | undefined}[] = [];
     for (const file in paths) {
@@ -236,19 +255,7 @@ async function loadAtlas(prefix: string, extension: string, paths: Record<string
     return textureAtlas;
 }
 
-// Load atlases from files
-export const AtlasType = {
-    TILES: 'tiles'
-} as const;
-export type AtlasType = typeof AtlasType[keyof typeof AtlasType]
 
-const atlasPaths: { [type in AtlasType]: {readonly path: string, readonly extension: string, readonly entries: Record<string, string>}} = {
-    [AtlasType.TILES]: {
-        path: "./assets/textures/tiles/",
-        extension: ".png",
-        entries: import.meta.glob<true, string, string>("./assets/textures/tiles/**/*.png", {import: 'default', eager: true})
-    }
-}
 
 /**
  * Loads assets. This creates texture atlases
@@ -259,10 +266,15 @@ async function loadAssets() {
         const desc = atlasDesc[1];
 
         atlases[type] = await loadAtlas(desc.path, desc.extension, desc.entries);
-        
     }
     console.log(atlases);
 }
+
+/**
+ * Gets an atlas corresponding to an atlas type
+ * @param type The {@link AtlasType}
+ * @returns An {@link Atlas}
+ */
 function getAtlas(type: AtlasType) {
     return atlases[type] ?? missingAtlas;
 }

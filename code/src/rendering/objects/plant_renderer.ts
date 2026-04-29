@@ -2,11 +2,9 @@ import { type mat4 } from "gl-matrix";
 import assets from "../../assets";
 import type { Plant } from "../../garden/objects/plant";
 import type { MatrixStack } from "../../math_util";
-import { twgl } from "../../twgl";
-import webgl from "../../webgl";
+import webgl, { gl, twgl } from "../../webgl";
 import spriteRenderer from "../sprite_renderer";
 
-const gl = webgl.gl;
 const buffer = twgl.createBufferInfoFromArrays(gl, {
     vertexPosition: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0],
     vertexColor: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]

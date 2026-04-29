@@ -1,10 +1,8 @@
 import { mat3, mat4, vec3, vec4 } from "gl-matrix";
 import type { SubTexture } from "../assets";
-import { twgl } from "../twgl";
-import webgl from "../webgl";
+import webgl, { gl, twgl } from "../webgl";
 
 var drawing = false;
-const gl = webgl.gl;
 
 const squareBuffer = twgl.createBufferInfoFromArrays(gl, {
     vertexPosition: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0],
