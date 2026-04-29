@@ -40,7 +40,14 @@ const vertexShaders = import.meta.glob<true, string, {default:string}>("./assets
 const fragmentShaders = import.meta.glob<true, string, {default:string}>("./assets/shaders/*.fsh", {'query': '?raw', eager: true });
 const shaderCache = new Map<string, twgl.ProgramInfo>();
 
-function getShader(name: string) {
+const RenderType = {
+    POS_COLOR_TEXTURE: 'pos_color_texture',
+    POS_COLOR: 'pos_color',
+    POS_COLOR_TEXTURE_TRANSFORM: 'pos_color_texture_transform',
+} as const
+export type RenderType = typeof RenderType[keyof typeof RenderType] 
+
+function getShader(name: RenderType) {
     if (name in shaderCache) {
         return shaderCache.get(name)!;
     }

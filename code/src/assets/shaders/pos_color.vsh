@@ -6,11 +6,12 @@ in vec4 vertexColor;
 
 uniform mat4 uModelViewMatrix;
 uniform mat4 uProjectionMatrix;
+uniform vec4 ColorModulator;
 
 out vec4 color;
 
 void main() {
     gl_Position = uProjectionMatrix * uModelViewMatrix * vertexPosition;
 
-    color = vertexColor;
+    color = vertexColor * ColorModulator;
 }

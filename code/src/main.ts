@@ -11,6 +11,6 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 // load assets
 await assets.loadAssets();
 
-// setup and start game
+// setup and start game, import game here so we can load assets before
 export const game = new (await import("./game.ts")).GardenGame(document.querySelector<HTMLDivElement>("#garden")!);
 game.start();

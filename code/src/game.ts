@@ -1,12 +1,20 @@
 import { Plant } from "./garden/objects/plant";
 import tiles from "./garden/tiles";
 import { Layer, World } from "./garden/world";
-import input from "./input";
+import input, { InteractMode } from "./input";
+import inventory from "./inventory/inventory";
 import toolbar from "./inventory/toolbar";
 import camera from "./rendering/camera";
 import renderer from "./rendering/renderer";
 import world_renderer from "./rendering/world_renderer";
+import tooltip from "./tooltip";
 import webgl from "./webgl";
+
+
+export interface GameHTMLMenu extends HTMLElement {
+    closed(game: GardenGame): void;
+    opened(game: GardenGame): void;
+}
 
 export class GardenGame {
     static readonly FPS: number = 60;
@@ -15,18 +23,27 @@ export class GardenGame {
     previousUpdateTimestamp: number;
     
     readonly #element: HTMLDivElement;
-
     readonly world: World;
 
+    readonly animationFrameCallback: {(t: number):void}
+
+    interact_mode: InteractMode = InteractMode.NONE;
+
+
+
+
+    #active_menu?: GameHTMLMenu;
+
     constructor(game: HTMLDivElement) {
+        this.animationFrameCallback = (t) => this.frame(t);
         this.previousUpdateTimestamp = 0;
 
         this.#element = game;
 
         // Add canvas to game element
         this.#element.appendChild(webgl.canvas);
-        this.#element.appendChild(toolbar.getElement());
-
+        this.#element.appendChild(toolbar.createToolboar(this));
+        this.#element.appendChild(tooltip.element);
 
         this.world = new World(40, 20);
         
@@ -70,6 +87,9 @@ export class GardenGame {
         });
         //Scale camera
         window.addEventListener('wheel', (e) => {
+            if (!webgl.canvas.hovered) {
+                return;
+            }
             input.setMousePos(e.clientX, e.clientY);
             const targetX = input.worldX;
             const targetY = input.worldY;
@@ -94,13 +114,50 @@ export class GardenGame {
         });
     }
 
+    public setActiveMenu(element?: GameHTMLMenu) {
+        if (this.#active_menu !== element) {
+            if (this.#active_menu) {
+                this.#active_menu.closed(this);
+                this.#element.removeChild(this.#active_menu);
+            }
+            this.#active_menu = element;
+            if (this.#active_menu) {
+                this.#element.appendChild(this.#active_menu);
+                this.#active_menu.opened(this);
+            }
+        }
+    }
 
     private update() {
 
         if (input.mouseLeftDown && !input.mouseRightDown && webgl.canvas.hovered) {
-            this.world.setObject(input.tileX, input.tileY, new Plant());
-            //this.world.setTile(Layer.OBJECTS, input.tileX, input.tileY, tiles.plant);
+            switch (this.interact_mode) {
+                case InteractMode.NONE:
+                    break;
+                case InteractMode.PLANT:
+                    this.world.setObject(input.tileX, input.tileY, new Plant('daffodil'));
+                    this.world.setTile(Layer.OBJECTS, input.tileX, input.tileY, tiles.plant);
+                    break;
+                case InteractMode.WATER:
+                    const obj = this.world.getObject(input.tileX, input.tileY);
+                    if (obj instanceof Plant) {
+                        obj.addWater(0.05);
+                    }
+                    break;
+                case InteractMode.TRASH:
+                    this.world.setObject(input.tileX, input.tileY, null);
+                    this.world.setTile(Layer.OBJECTS, input.tileX, input.tileY, tiles.air);
+                    break;
+            }
         }
+        if (input.keyPressed('KeyE')) {
+            const i = inventory.getElement();
+            if (this.#active_menu === i) {
+                this.setActiveMenu(undefined);
+            } else if (!this.#active_menu) {
+                this.setActiveMenu(i);
+            }
+        } 
 
         const cameraMovement = {x: 0, y: 0}
         const moveSpeed = 0.2;
@@ -145,13 +202,13 @@ export class GardenGame {
         this.draw();
 
         // schedule next frame
-        window.requestAnimationFrame((t) => this.frame(t));
+        window.requestAnimationFrame(this.animationFrameCallback);
     }
 
     /**
      * Starts the main game loop.
      */
     public start() {
-        window.requestAnimationFrame((t) => this.frame(t));
+        window.requestAnimationFrame(this.animationFrameCallback);
     }
 }

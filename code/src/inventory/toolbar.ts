@@ -1,32 +1,34 @@
+import type { GardenGame } from "../game";
+import { InteractMode } from "../input";
 
 
 
 const toolbar = {
-
-    getElement
+    createToolboar
 }
 
-const toolbarElement = createToolboar();
-
-function createToolboar(): HTMLElement {
+function createToolboar(game: GardenGame): HTMLElement {
     const toolbarElement: HTMLDivElement = document.createElement('div');
     toolbarElement.id = "toolbar";
 
     const container = document.createElement('div');
     toolbarElement.appendChild(container);
 
-
-    const toolbar = ['plant', 'water', 'trash'];
+    const toolbar = [InteractMode.PLANT, InteractMode.WATER, InteractMode.TRASH];
     for (const action of toolbar) {
         const button: HTMLInputElement = document.createElement('input');
         button.type = 'checkbox';
         button.name = 'toolbar';
+        button.classList.add('toggle');
         button.value = action;
 
         button.onclick = () => {
             
             if (!button.checked) {
+                game.interact_mode = InteractMode.NONE;
                 return;
+            } else {
+                game.interact_mode = action;
             }
             // Uncheck siblings
             if (button.parentElement !== null) {
@@ -46,9 +48,5 @@ function createToolboar(): HTMLElement {
     return toolbarElement;
 }
 
-
-function getElement(): HTMLElement {
-    return toolbarElement;
-}
 
 export default toolbar

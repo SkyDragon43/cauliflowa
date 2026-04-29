@@ -3,6 +3,15 @@ import world_renderer from "./rendering/world_renderer";
 import webgl from "./webgl";
 
 
+export const InteractMode = {
+    NONE: 'none',
+    PLANT: 'plant',
+    WATER: 'water',
+    TRASH: 'trash',
+} as const
+export type InteractMode = typeof InteractMode[keyof typeof InteractMode];
+
+
 export type Input = {
     readonly mouseLeftDown: boolean;
     readonly mouseRightDown: boolean;
@@ -15,6 +24,7 @@ export type Input = {
     isKeyDown(key: string): boolean;
 }
 export interface CurrentInput extends Input {
+    keyPressed(key: string): boolean;
     setMousePos(x: number, y: number): void;
     setMouseLeftDown(down: boolean): void;
     setMouseRightDown(down: boolean): void;
@@ -69,6 +79,9 @@ const input = {
     },
     pressedMouseRight() {
         return this.mouseRightDown && ! previous.mouseRightDown;
+    },
+    keyPressed(key: string) {
+        return this.isKeyDown(key) && ! previous.isKeyDown(key);
     }
 }
 function updatePrevious() {

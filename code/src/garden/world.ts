@@ -18,6 +18,8 @@ export class World {
 
     readonly tiles: number[]
     readonly objects: (TileObject | null)[]
+
+    dirty: boolean;
     
     constructor(width: number, height: number) {
         this.width = width;
@@ -26,6 +28,8 @@ export class World {
         
         this.tiles = new Array(LAYER_COUNT * width * height);
         this.objects = new Array(width * height).fill(null);
+
+        this.dirty = true;
     }
 
 
@@ -54,13 +58,16 @@ export class World {
         }
         return this.objects[y * this.width + x] ?? null;
     }
-    public setObject(x: number, y: number, obj: TileObject) {
+    public setObject(x: number, y: number, obj: TileObject | null) {
         if (x < 0 || x >= this.width || y < 0 || y >= this.height || !Number.isInteger(x) || !Number.isInteger(y)) {
             return false;
         }
         this.objects[y * this.width + x] = obj;
-        obj.x = x;
-        obj.y = y;
+        if (obj) {
+            obj.x = x;
+            obj.y = y;
+        }
+        this.dirty = true;
         return true;
     }
     public getTile(layer: Layer, x: number, y: number) {
@@ -74,6 +81,7 @@ export class World {
             return false;
         }
         this.tiles[layer * this.width * this.height + y * this.width + x] = tile.id;
+        this.dirty = true;
         return true;
     }
 }

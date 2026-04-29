@@ -4,6 +4,7 @@
 
 import potpack from "potpack";
 import missingSrc from "./assets/missing.png";
+import { MathUtil } from "./math_util";
 import { twgl } from "./twgl";
 import webgl from "./webgl";
 
@@ -13,22 +14,80 @@ const missingTexture = await (async () => {
     return await image.decode().then(() => image);
 })();
 
-export class AtlasTexture {
+
+type TextureMeta = {
+    size?: [number, number],
+    offset?: [number, number],
+    grid?: [number, number]
+}
+
+function isTextureMeta(obj: any): obj is TextureMeta {
+    if (!obj) return false;
+
+    const validIntegerCoords: {(coords: unknown): boolean} = (coords: unknown) => 
+        Array.isArray(coords) &&
+        coords.length === 2 &&
+        Number.isInteger(coords[0]) &&
+        Number.isInteger(coords[1]);
+    
+
+    const validDimensions = validIntegerCoords(obj.size) || typeof obj.size === 'undefined';
+
+    const validGrid = validIntegerCoords(obj.grid) || typeof obj.grid === 'undefined';
+
+    const validOffset = validIntegerCoords(obj.offset) || typeof obj.offset === 'undefined';
+
+    return validDimensions && validGrid && validOffset;
+}
+
+export type SubTexture = {
     readonly x: number;
     readonly y: number;
     readonly width: number;
     readonly height: number;
 
-    constructor(x: number, y: number, width: number, height: number) {
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-    }
+    readonly texture: WebGLTexture;
 }
-function nextPowerOfTwo(n: number) {
-    if (n <= 1) return 1;
-    return Math.pow(2, Math.ceil(Math.log2(n)));
+export class AtlasTexture implements SubTexture {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+
+    readonly meta?: TextureMeta;
+    readonly subtextures: readonly SubTexture[];
+
+    readonly texture: WebGLTexture;
+
+    constructor(atlas: Atlas, x: number, y: number, width: number, height: number, meta?: TextureMeta) {
+        this.texture = atlas.atlas;
+        this.x = x / atlas.width;
+        this.y = y / atlas.height;
+        this.width = width / atlas.width;
+        this.height = height / atlas.height;
+        this.meta = meta;
+
+        const grid = (this.meta && this.meta.grid) ?? [1, 1];
+        const subtextures = [];
+        const dX = width / grid[0]; 
+        const dY = height / grid[1];
+        if (!Number.isInteger(dX) || !Number.isInteger(dY)) {
+            throw new Error("Texture cannot be cleanly divided into a grid.");
+        }
+
+        for (let y = 0; y < grid[1]; y++) {
+            for (let x = 0; x < grid[0]; x++) {
+                subtextures.push({
+                    x: this.x + x * dX / atlas.width,
+                    y: this.y + y * dY / atlas.height,
+                    width: dX / atlas.width,
+                    height: dY / atlas.height,
+                    texture: atlas.atlas
+                });
+            }
+        }
+        this.subtextures = subtextures;
+    }
 }
 export type Atlas = {
     readonly atlas: WebGLTexture;
@@ -44,42 +103,35 @@ export type Atlas = {
  * @param namedImages 
  * @returns 
  */
-function createAtlas(...namedImages: {name: string, image: HTMLImageElement}[]) : Atlas {
-    const images = namedImages.map(e => e.image);
-    images.push(missingTexture);
-    const boxes = images.map((img, i) => {return {w: img.width, h: img.height, index: i, x: 0, y: 0}});
+function createAtlas(...namedImages: {name: string, image: HTMLImageElement, meta: TextureMeta | undefined}[]) : Atlas {
+    namedImages = [...namedImages, {name: '__missing__', image: missingTexture, meta: undefined}];
+    const boxes = namedImages.map((img, i) => {return {
+        w: img.image.width, 
+        h: img.image.height, 
+        entry: img, 
+        x: 0, 
+        y: 0
+    }});
     
     
-    const textures = new Map<string, AtlasTexture>();
-
+    // Pack images into an atlas
     const status = potpack(boxes);
-    // Pack images into a sqaure atlas
-    let sideLength = Math.max(nextPowerOfTwo(status.w), nextPowerOfTwo(status.h));
-    // Create the canvas to put the images on & popluate map
+    
+    const width = MathUtil.nextPowerOf2(status.w);
+    const height = MathUtil.nextPowerOf2(status.h);
+
+    // Create the canvas to draw the atlas on & popluate map
     const canvas = document.createElement('canvas');
-    canvas.width = sideLength;
-    canvas.height = sideLength;
-    const width = sideLength;
-    const height = sideLength;
+    canvas.width = width;
+    canvas.height = height;
+    
     const ctx = canvas.getContext('2d', {'alpha': true})!;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
 
-    let missing = new AtlasTexture(0, 0, canvas.width, canvas.height);
-
     for (const box of boxes) {
-        const i = box.index;
-        const img = images[i];
-        const named = namedImages[i];
-        ctx.drawImage(img, box.x, box.y, box.w, box.h);
-        
-
-        if (named !== undefined) {
-            textures.set(named.name, new AtlasTexture(box.x, box.y, box.w, box.h));
-        } else {
-            missing = new AtlasTexture(box.x, box.y, box.w, box.h);
-        }
+        ctx.drawImage(box.entry.image, box.x, box.y, box.w, box.h);
     }
 
     //Create gl image
@@ -92,13 +144,22 @@ function createAtlas(...namedImages: {name: string, image: HTMLImageElement}[]) 
         'wrapT': gl.CLAMP_TO_EDGE,
     });
 
-    const atlas = texture;
-
-    return {
-        atlas, textures, missing, width, height, getTexture: (texture) => {
-            return textures.get(texture) ?? missing;
+    // Create atlas
+    const atlas = {
+        atlas: texture, textures: new Map<string, AtlasTexture>(), missing: undefined as unknown as AtlasTexture, width, height, getTexture: (texture: string) => {
+            return atlas.textures.get(texture) ?? atlas.missing;
+        }
+    };
+    // Populate atlas
+    for (const box of boxes) {
+        const texture = new AtlasTexture(atlas, box.x, box.y, box.w, box.h, box.entry.meta);
+        if ('__missing__' === box.entry.name) {
+            atlas.missing = texture;
+        } else {
+            atlas.textures.set(box.entry.name, texture);
         }
     }
+    return atlas;
 }
 
 // Default atlas it just has a missing texture
@@ -110,8 +171,10 @@ const missingAtlas: Atlas = createAtlas();
 type AtlasList = { [s in AtlasType]: Atlas | undefined }
 const atlases: AtlasList = {} as AtlasList
 
+const textureMetas = import.meta.glob<true, string, string>("./assets/textures/**/*.json", {import: 'default', eager: true})
+
 async function loadAtlas(prefix: string, extension: string, paths: Record<string, string>) {
-    const entries = [];
+    const entries: {name: string, path: string, meta: TextureMeta | undefined}[] = [];
     for (const file in paths) {
         const path = paths[file];
         if (!file.startsWith(prefix) || !file.endsWith(extension)) {
@@ -120,9 +183,17 @@ async function loadAtlas(prefix: string, extension: string, paths: Record<string
         }
 
         // just leave texture name by removing path and file extension
-        const filename = file.substring(prefix.length);
-        const name = filename.substring(0, filename.length - extension.length);
-        entries.push({name, path});
+
+        const withoutExtension = file.substring(0, file.length - extension.length); 
+        const metaFile = withoutExtension + ".json";
+        let meta = undefined;
+        if (metaFile in textureMetas) {
+            const m = textureMetas[metaFile];
+            if (isTextureMeta(m))
+                meta = m
+        }
+        const name = withoutExtension.substring(prefix.length);
+        entries.push({name, path, meta});
     }
 
     const promises = Promise.all(
@@ -131,7 +202,7 @@ async function loadAtlas(prefix: string, extension: string, paths: Record<string
             const image = new Image();
             image.src = e.path;
             await image.decode();
-            return { 'name': e.name, image };
+            return { 'name': e.name, image, 'meta': e.meta };
         })
     );
 
@@ -142,9 +213,6 @@ async function loadAtlas(prefix: string, extension: string, paths: Record<string
 }
 
 // Load atlases from files
-const tiles = import.meta.glob<true, string, string>("./assets/textures/tiles/**/*.png", {import:'default', eager: true});
-
-
 export const AtlasType = {
     TILES: 'tiles'
 } as const;
@@ -167,7 +235,9 @@ async function loadAssets() {
         const desc = atlasDesc[1];
 
         atlases[type] = await loadAtlas(desc.path, desc.extension, desc.entries);
+        
     }
+    console.log(atlases);
 }
 function getAtlas(type: AtlasType) {
     return atlases[type] ?? missingAtlas;

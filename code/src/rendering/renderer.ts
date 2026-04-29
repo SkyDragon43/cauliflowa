@@ -1,6 +1,6 @@
 import * as twgl from "twgl.js";
 import type { GardenGame } from "../game";
-import input from "../input";
+import input, { InteractMode } from "../input";
 import webgl from "../webgl";
 import world_renderer from "./world_renderer";
 
@@ -18,7 +18,7 @@ function renderGame(game: GardenGame) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    world_renderer.renderWorld(game.world, input.mouseRightDown || !webgl.canvas.hovered ? undefined : {x: input.tileX, y: input.tileY});
+    world_renderer.renderWorld(game.world, input.mouseRightDown || game.interact_mode === InteractMode.NONE || !webgl.canvas.hovered ? undefined : {x: input.tileX, y: input.tileY});
 
 }
 
