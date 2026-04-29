@@ -1,5 +1,5 @@
 # Caulifowa
-A simple gardening game implemented in Typescript/Html/CSS that can be played in the browser! Caulifowa allows you to grow your very own garden, right in your web-browser.
+A simple gardening game implemented in Typescript/Html/CSS that can be played in the browser! Caulifowa allows you to grow your very own garden, right in your web-browser. A live webpage of this project is available on [cauliflowa.discovery.cs.vt.edu](https://cauliflowa.discovery.cs.vt.edu/)
 ## Table of Contents
 - [Introduction](#introduction)
 - [Gameplay](#gameplay)
@@ -9,7 +9,7 @@ A simple gardening game implemented in Typescript/Html/CSS that can be played in
     - [Using Docker](#using-docker-container)
     - [Using Vite](#using-vite)
 ## Introduction
-This project was made for a class project. Initially I chose to make a web-based game in order to learn Typescript and the purpose of bundling while also making a new idea I had. After doing some preliminary research I found the tool [Vite](https://vite.dev/) which is used to package code for deployment (+Typescript support too!) and decided to use it for this. I was able to get a quick hang of things, so I decided to explore more advanced features such as WebGL! Eventually, I got this!
+This project was made for a class project. Initially I chose to make a web-based game in order to learn Typescript and the purpose of bundling while also making a new idea I had. After doing some preliminary research I found the tool [Vite](https://vite.dev/) which is used to package code for deployment (+Typescript support too!) and decided to use it for this. I was able to get a quick hang of things, so I decided to explore more advanced features such as WebGL! Eventually, I got this! 
 ## Gameplay
 > TODO
 ### Features
