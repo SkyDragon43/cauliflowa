@@ -1,4 +1,5 @@
 import input from '../input';
+import webgl from '../webgl';
 import world_renderer from './world_renderer';
 
 let zoomX = 0;
@@ -52,7 +53,7 @@ const camera = {
     }
 
     // Scale camera
-    if (input.scrollY !== 0) {
+    if (input.scrollY !== 0 && webgl.canvas.hovered) {
       const targetX = input.worldX;
       const targetY = input.worldY;
       const delta = input.scrollY;

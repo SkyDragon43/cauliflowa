@@ -1,3 +1,10 @@
+/**
+ * Helper module for drawing sprites
+ *
+ * TODO : gotta use sprite batching eventually
+ */
+console.info(`TODO: Sprite batching`);
+
 import { mat3, mat4, vec3, vec4 } from 'gl-matrix';
 import type { SubTexture } from '../assets';
 import webgl, { gl, twgl } from '../webgl';
