@@ -1,3 +1,6 @@
+import input from '../input';
+import world_renderer from './world_renderer';
+
 let zoomX = 0;
 let zoomY = 0;
 
@@ -21,6 +24,42 @@ const camera = {
 
     zoomX = toX;
     zoomY = toY;
+  },
+
+  /**
+   * Update the camera based on current inputs. This supports draging the camera with right click, using keys to move the camera and scaling the camera by scrolling.
+   */
+  applyInput() {
+    if (input.mouseRightDown) {
+      // drag
+      this.targetX -= input.deltaX / world_renderer.renderScale / this.scale;
+      this.targetY -= input.deltaY / world_renderer.renderScale / this.scale;
+    }
+
+    // Move with keys
+    const cameraMovement = { x: 0, y: 0 };
+    const moveSpeed = 0.1;
+    if (input.isKeyDown('KeyW')) cameraMovement.y -= moveSpeed;
+    if (input.isKeyDown('KeyS')) cameraMovement.y += moveSpeed;
+    if (input.isKeyDown('KeyD')) cameraMovement.x += moveSpeed;
+    if (input.isKeyDown('KeyA')) cameraMovement.x -= moveSpeed;
+    const lengthSq =
+      cameraMovement.x * cameraMovement.x + cameraMovement.y * cameraMovement.y;
+    if (lengthSq > 0) {
+      const length = Math.sqrt(lengthSq);
+      this.targetX += cameraMovement.x / length;
+      this.targetY += cameraMovement.y / length;
+    }
+
+    // Scale camera
+    if (input.scrollY !== 0) {
+      const targetX = input.worldX;
+      const targetY = input.worldY;
+      const delta = input.scrollY;
+
+      const factor = Math.pow(2, -delta / 100);
+      this.zoom(factor, targetX, targetY);
+    }
   },
 };
 

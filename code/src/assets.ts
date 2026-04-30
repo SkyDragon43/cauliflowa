@@ -53,7 +53,7 @@ function isTextureMeta(obj: unknown): obj is TextureMeta {
 }
 
 /**
- * A sub text defines a region in an overall texture. The coordinates in this are already normallized.
+ * A sub texture defines a region in an overall texture. The coordinates in this are already normallized.
  */
 export type SubTexture = {
   readonly x: number;
@@ -64,9 +64,9 @@ export type SubTexture = {
   readonly texture: WebGLTexture;
 };
 /**
- * Represents a subtexture of an atlas with potentially attached texture meta. Can also have multiple child subtextures.
+ * Represents a region of an atlas with potentially attached texture meta. Can also have multiple child subtextures.
  */
-export class AtlasTexture implements SubTexture {
+export class TextureRegion implements SubTexture {
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -92,6 +92,7 @@ export class AtlasTexture implements SubTexture {
     this.height = height / atlas.height;
     this.meta = meta;
 
+    // Create sub textures based on grid meta.
     const grid = (this.meta && this.meta.grid) ?? [1, 1];
     const subtextures = [];
     const dX = width / grid[0];
@@ -119,17 +120,17 @@ export class AtlasTexture implements SubTexture {
  */
 export type Atlas = {
   readonly atlas: WebGLTexture;
-  readonly textures: Map<string, AtlasTexture>;
-  readonly missing: AtlasTexture;
+  readonly textures: Map<string, TextureRegion>;
+  readonly fallback: TextureRegion;
   readonly width: number;
   readonly height: number;
 
   /**
    * Gets a texture specified by its name. If no texture could be found, returns the fallback texture.
    * @param texture The texture name
-   * @returns An {@link AtlasTexture} representing the texture or the fallback/missing texture
+   * @returns An {@link TextureRegion} representing the texture or the fallback/missing texture
    */
-  getTexture(texture: string): AtlasTexture;
+  getTexture(texture: string): TextureRegion;
 };
 
 /**
@@ -191,17 +192,17 @@ function createAtlas(
   // Create atlas
   const atlas = {
     atlas: texture,
-    textures: new Map<string, AtlasTexture>(),
-    missing: undefined as unknown as AtlasTexture,
+    textures: new Map<string, TextureRegion>(),
+    fallback: undefined as unknown as TextureRegion,
     width,
     height,
     getTexture: (texture: string) => {
-      return atlas.textures.get(texture) ?? atlas.missing;
+      return atlas.textures.get(texture) ?? atlas.fallback;
     },
   };
   // Populate atlas
   for (const box of boxes) {
-    const texture = new AtlasTexture(
+    const texture = new TextureRegion(
       atlas,
       box.x,
       box.y,
@@ -210,7 +211,7 @@ function createAtlas(
       box.entry.meta,
     );
     if ('__missing__' === box.entry.name) {
-      atlas.missing = texture;
+      atlas.fallback = texture;
     } else {
       atlas.textures.set(box.entry.name, texture);
     }
@@ -218,8 +219,8 @@ function createAtlas(
   return atlas;
 }
 
-// Fallback atlas it just has a missing texture
-const missingAtlas: Atlas = createAtlas();
+// Fallback atlas that just contains a missing texture
+const fallbackAtlas: Atlas = createAtlas();
 
 // Atlas types
 export const AtlasType = {
@@ -255,7 +256,7 @@ const textureMetas = import.meta.glob<true, string, string>(
 );
 
 /**
- * Loads creates an atlas map from files. Each image's name in the resulting atlas is the name of the source file with the prefix and extension removed.
+ * Loads creates an atlas from files. Each image's name in the resulting atlas is the name of the source file with the prefix and extension removed.
  * @param prefix
  * @param extension
  * @param paths
@@ -281,21 +282,19 @@ async function loadAtlas(
     }
 
     // just leave texture name by removing path and file extension
-
     const withoutExtension = file.substring(0, file.length - extension.length);
     const metaFile = withoutExtension + '.json';
-    let meta = undefined;
-    if (metaFile in textureMetas) {
-      const m = textureMetas[metaFile];
-      if (isTextureMeta(m)) meta = m;
-    }
+
+    const metaEntry = textureMetas[metaFile];
+    const meta = isTextureMeta(metaEntry) ? metaEntry : undefined;
+
     const name = withoutExtension.substring(prefix.length);
     entries.push({ name, path, meta });
   }
 
   const promises = Promise.all(
     entries.map(async (e) => {
-      console.info(`Loading image '${e.name}'`);
+      //console.info(`Loading image '${e.name}'`);
       const image = new Image();
       image.src = e.path;
       await image.decode();
@@ -310,16 +309,17 @@ async function loadAtlas(
 }
 
 /**
- * Loads assets. This creates texture atlases
+ * Loads assets. This creates all the texture atlases
  */
 async function loadAssets() {
+  console.log('Loading assets...');
   for (const atlasDesc of Object.entries(atlasPaths)) {
     const type = atlasDesc[0] as AtlasType;
     const desc = atlasDesc[1];
 
     atlases[type] = await loadAtlas(desc.path, desc.extension, desc.entries);
   }
-  console.log(atlases);
+  console.log(`Texture atlases loaded!`);
 }
 
 /**
@@ -328,7 +328,7 @@ async function loadAssets() {
  * @returns An {@link Atlas}
  */
 function getAtlas(type: AtlasType) {
-  return atlases[type] ?? missingAtlas;
+  return atlases[type] ?? fallbackAtlas;
 }
 
 export default { loadAssets, getAtlas };

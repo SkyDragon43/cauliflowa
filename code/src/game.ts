@@ -4,30 +4,39 @@ import { Layer, World } from './garden/world';
 import input, { InteractMode } from './input';
 import inventory from './inventory/inventory';
 import toolbar from './inventory/toolbar';
-import camera from './rendering/camera';
 import tooltip from './tooltip';
 import webgl from './webgl';
 
 export interface GameHTMLMenu extends HTMLElement {
-  closed(game: GardenGame): void;
-  opened(game: GardenGame): void;
+  closed(game: Cauliflowa): void;
+  opened(game: Cauliflowa): void;
 }
 
-export class GardenGame {
-  readonly #element: HTMLDivElement;
+/**
+ * The main game class. This class handles all the gameplay related logic and the html elements that make up the game.
+ */
+export class Cauliflowa {
+  /**
+   * The main element of this game.
+   */
+  readonly element: HTMLDivElement;
   readonly world: World;
 
   interact_mode: InteractMode = InteractMode.NONE;
 
   #active_menu?: GameHTMLMenu;
 
-  constructor(game: HTMLDivElement) {
-    this.#element = game;
+  /**
+   * Creates a new game.
+   */
+  constructor() {
+    this.element = document.createElement('div');
+    this.element.id = 'garden';
 
     // Add canvas to game element
-    this.#element.appendChild(webgl.canvas);
-    this.#element.appendChild(toolbar.createToolboar(this));
-    this.#element.appendChild(tooltip.element);
+    this.element.appendChild(webgl.canvas);
+    this.element.appendChild(toolbar.createToolboar(this));
+    this.element.appendChild(tooltip.element);
 
     this.world = new World(40, 20);
 
@@ -42,17 +51,21 @@ export class GardenGame {
     if (this.#active_menu !== element) {
       if (this.#active_menu) {
         this.#active_menu.closed(this);
-        this.#element.removeChild(this.#active_menu);
+        this.element.removeChild(this.#active_menu);
       }
       this.#active_menu = element;
       if (this.#active_menu) {
-        this.#element.appendChild(this.#active_menu);
+        this.element.appendChild(this.#active_menu);
         this.#active_menu.opened(this);
       }
     }
   }
 
+  /**
+   * Update game logic!
+   */
   public update() {
+    // Do stuff depending on the interact mode when left click is held
     if (input.mouseLeftDown && !input.mouseRightDown && webgl.canvas.hovered) {
       switch (this.interact_mode) {
         case InteractMode.NONE:
@@ -93,23 +106,7 @@ export class GardenGame {
       }
     }
 
-    const cameraMovement = { x: 0, y: 0 };
-    const moveSpeed = 0.2;
-    if (input.isKeyDown('KeyW')) cameraMovement.y -= moveSpeed;
-    if (input.isKeyDown('KeyS')) cameraMovement.y += moveSpeed;
-    if (input.isKeyDown('KeyD')) cameraMovement.x += moveSpeed;
-    if (input.isKeyDown('KeyA')) cameraMovement.x -= moveSpeed;
-    const lengthSq =
-      cameraMovement.x * cameraMovement.x + cameraMovement.y * cameraMovement.y;
-    if (lengthSq > 0) {
-      const length = Math.sqrt(lengthSq);
-      camera.targetX += cameraMovement.x / length;
-      camera.targetY += cameraMovement.y / length;
-    }
-
+    // Move camera with WSAD
     this.world.update();
-
-    // Update the previous input at the end of the update loop.
-    input.updatePrevious();
   }
 }

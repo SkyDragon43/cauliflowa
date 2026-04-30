@@ -10,132 +10,133 @@ export const InteractMode = {
 } as const;
 export type InteractMode = (typeof InteractMode)[keyof typeof InteractMode];
 
-export type Input = {
+type Input = {
   readonly mouseLeftDown: boolean;
   readonly mouseRightDown: boolean;
   readonly mouseX: number;
   readonly mouseY: number;
+  readonly deltaX: number;
+  readonly deltaY: number;
   readonly tileX: number;
   readonly tileY: number;
   readonly worldX: number;
   readonly worldY: number;
+  readonly scrollY: number;
   isKeyDown(key: string): boolean;
-};
-export interface CurrentInput extends Input {
   keyPressed(key: string): boolean;
-  setMousePos(x: number, y: number): void;
-  setMouseLeftDown(down: boolean): void;
-  setMouseRightDown(down: boolean): void;
-  setKeyDown(key: string, down: boolean): void;
-  updatePrevious(): void;
   pressedMouseLeft(): boolean;
   pressedMouseRight(): boolean;
+  moved(): boolean;
+};
+
+class InputImpl implements Input {
+  keys: Map<string, boolean> = new Map<string, boolean>();
+  mouseLeftDown: boolean = false;
+  mouseRightDown: boolean = false;
+  mouseX: number = 0;
+  mouseY: number = 0;
+  deltaX: number = 0;
+  deltaY: number = 0;
+  tileX: number = 0;
+  tileY: number = 0;
+  worldX: number = 0;
+  worldY: number = 0;
+  scrollY: number = 0;
+
+  constructor() {}
+
+  isKeyDown(key: string): boolean {
+    return this.keys.get(key) ?? false;
+  }
+  pressedMouseLeft(): boolean {
+    return this.mouseLeftDown && !previous.mouseLeftDown;
+  }
+  pressedMouseRight(): boolean {
+    return this.mouseRightDown && !previous.mouseRightDown;
+  }
+  keyPressed(key: string): boolean {
+    return this.isKeyDown(key) && !previous.isKeyDown(key);
+  }
+  moved(): boolean {
+    return this.deltaX === 0 && this.deltaY === 0;
+  }
 }
 
-const previous = {
-  mouseLeftDown: false,
-  mouseRightDown: false,
-  keys: new Map<string, boolean>(),
-  mouseX: 0,
-  mouseY: 0,
-  tileX: 0,
-  tileY: 0,
-  worldX: 0,
-  worldY: 0,
-  isKeyDown(key: string) {
-    return this.keys.get(key) ?? false;
-  },
-};
-const input = {
-  mouseLeftDown: false,
-  mouseRightDown: false,
-  keys: new Map<string, boolean>(),
-  mouseX: 0,
-  mouseY: 0,
-  tileX: 0,
-  tileY: 0,
-  worldX: 0,
-  worldY: 0,
-  isKeyDown(key: string) {
-    return this.keys.get(key) ?? false;
-  },
-  setKeyDown(key: string, down: boolean) {
-    this.keys.set(key, down);
-  },
+interface CurrentInput extends Input {
+  readonly previous: Input;
+  updateInputs(): void;
+}
 
-  setMousePos,
-  setMouseLeftDown(down: boolean) {
-    this.mouseLeftDown = down;
-  },
-  setMouseRightDown(down: boolean) {
-    this.mouseRightDown = down;
-  },
-  updatePrevious,
+function updateInput(destination: InputImpl, source: InputImpl): void {
+  destination.mouseLeftDown = source.mouseLeftDown;
+  destination.mouseRightDown = source.mouseRightDown;
+  destination.mouseX = source.mouseX;
+  destination.mouseY = source.mouseY;
+  destination.deltaX = source.deltaX;
+  destination.deltaY = source.deltaY;
+  destination.worldX = source.worldX;
+  destination.worldY = source.worldY;
+  destination.tileX = source.tileX;
+  destination.tileY = source.tileY;
+  destination.scrollY = source.scrollY;
 
-  pressedMouseLeft() {
-    return this.mouseLeftDown && !previous.mouseLeftDown;
-  },
-  pressedMouseRight() {
-    return this.mouseRightDown && !previous.mouseRightDown;
-  },
-  keyPressed(key: string) {
-    return this.isKeyDown(key) && !previous.isKeyDown(key);
-  },
-};
-function updatePrevious() {
-  previous.mouseLeftDown = input.mouseLeftDown;
-  previous.mouseRightDown = input.mouseRightDown;
-  previous.mouseX = input.mouseX;
-  previous.mouseY = input.mouseY;
-  previous.worldX = input.worldX;
-  previous.worldY = input.worldY;
-  previous.tileX = input.tileX;
-  previous.tileY = input.tileY;
+  destination.keys.clear();
+  for (const [key, value] of source.keys) destination.keys.set(key, value);
+}
 
-  previous.keys.clear();
-  for (const [key, value] of input.keys) previous.keys.set(key, value);
+/// INPUT STATES
+const previous = new InputImpl();
+const current = new InputImpl();
+const pending = new InputImpl(); // Updated by events
+
+// Add methods and fields to the current input for exporting, this seems a little hacky
+(current as unknown as { previous: Input }).previous = previous;
+(current as unknown as { updateInputs(): void }).updateInputs = updateInputs;
+
+function updateInputs() {
+  updateInput(previous, current);
+  updateInput(current, pending);
+
+  pending.deltaX = 0;
+  pending.deltaY = 0;
+  pending.scrollY = 0;
 }
 
 function setMousePos(x: number, y: number) {
-  input.mouseX = x;
-  input.mouseY = y;
+  pending.mouseX = x;
+  pending.mouseY = y;
+  pending.deltaX = x - current.mouseX;
+  pending.deltaY = y - current.mouseY;
 
-  input.worldX =
-    ((input.mouseX - webgl.canvas.width / 2) / camera.scale +
+  pending.worldX =
+    ((pending.mouseX - webgl.canvas.width / 2) / camera.scale +
       world_renderer.renderScale * camera.x) /
     world_renderer.renderScale;
-  input.worldY =
-    ((input.mouseY - webgl.canvas.height / 2) / camera.scale +
+  pending.worldY =
+    ((pending.mouseY - webgl.canvas.height / 2) / camera.scale +
       world_renderer.renderScale * camera.y) /
     world_renderer.renderScale;
-  input.tileX = Math.floor(input.worldX);
-  input.tileY = Math.floor(input.worldY);
+  pending.tileX = Math.floor(pending.worldX);
+  pending.tileY = Math.floor(pending.worldY);
 }
 
 // SETUP LISTENERS
 window.addEventListener('keydown', (e) => {
-  input.setKeyDown(e.code, true);
+  pending.keys.set(e.code, true);
 });
 window.addEventListener('keyup', (e) => {
-  input.setKeyDown(e.code, false);
+  pending.keys.set(e.code, false);
 });
-window.addEventListener(
-  'contextmenu',
-  (e) => {
-    // Prevent rightclick menu
-    e.preventDefault();
-  },
-  { passive: false },
-);
+
 window.addEventListener(
   'mousedown',
   (e) => {
     if (e.button === 0) {
       // left click
-      input.setMouseLeftDown(true);
+      pending.mouseLeftDown = true;
     } else if (e.button === 2) {
       // right click
-      input.setMouseRightDown(true);
+      pending.mouseRightDown = true;
     }
     e.preventDefault();
   },
@@ -146,35 +147,21 @@ window.addEventListener(
   (e) => {
     if (e.button === 0) {
       // left click
-      input.setMouseLeftDown(false);
+      pending.mouseLeftDown = false;
     } else if (e.button === 2) {
       // right click
-      input.setMouseRightDown(false);
+      pending.mouseRightDown = false;
     }
     e.preventDefault();
   },
   { passive: false },
 );
-
-//Move camera
 window.addEventListener('mousemove', (e) => {
-  input.setMousePos(e.clientX, e.clientY);
-  if (input.mouseRightDown) {
-    // drag
-    camera.targetX -= e.movementX / world_renderer.renderScale / camera.scale;
-    camera.targetY -= e.movementY / world_renderer.renderScale / camera.scale;
-  }
+  setMousePos(e.clientX, e.clientY);
 });
-//Scale camera
 window.addEventListener('wheel', (e) => {
-  input.setMousePos(e.clientX, e.clientY);
-  const targetX = input.worldX;
-  const targetY = input.worldY;
-  const delta = e.deltaY;
-
-  const factor = Math.pow(2, -delta / 100);
-  camera.zoom(factor, targetX, targetY);
+  setMousePos(e.clientX, e.clientY);
+  pending.scrollY += e.deltaY;
 });
 
-export const prevInput = previous as Input;
-export default input as CurrentInput;
+export default current as unknown as CurrentInput;

@@ -1,9 +1,9 @@
-import type { GardenGame } from '../game';
+import type { Cauliflowa } from '../game';
 import input, { InteractMode } from '../input';
 import webgl, { gl } from '../webgl';
 import world_renderer from './world_renderer';
 
-function renderGame(game: GardenGame) {
+function renderGame(game: Cauliflowa) {
   // Clear the canvas
   gl.clearColor(1.0, 0.5, 0.5, 0.0);
   gl.clearDepth(1.0);

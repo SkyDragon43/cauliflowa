@@ -1,5 +1,8 @@
 import { mat4, vec3 } from 'gl-matrix';
 
+/**
+ * A stack of matrices. Each push adds a copy of the last matrix, which can then be transformed.
+ */
 export class MatrixStack {
   #stack: mat4[];
 

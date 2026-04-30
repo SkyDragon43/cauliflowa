@@ -1,5 +1,5 @@
 import { mat4, vec3 } from 'gl-matrix';
-import assets, { AtlasTexture, type Atlas } from '../assets';
+import assets, { TextureRegion, type Atlas } from '../assets';
 import { Tile } from '../garden/tiles';
 import { Layer, type World } from '../garden/world';
 import { MathUtil, MatrixStack } from '../math_util';
@@ -32,7 +32,7 @@ const worldImageInfo = {
 };
 const fbo = gl.createFramebuffer();
 
-function createTileTexCoords(tileTexture: AtlasTexture) {
+function createTileTexCoords(tileTexture: TextureRegion) {
   const tileUV = baseTileArrays.texCoord.data.map((v, i) => {
     const index = i % 2;
     if (index == 0) {
@@ -123,7 +123,7 @@ function updateWorldVertexBuffer(world: World) {
   const arrays = {
     vertexPosition: {
       numComponents: 3,
-      data: [],
+      data: new Array<number>(),
     },
     vertexColor: {
       numComponents: 4,
