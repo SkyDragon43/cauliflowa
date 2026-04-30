@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Pixel Operator";
+  /* https://www.dafont.com/pixel-operator.font */
+  src: url("../assets/fonts/PixelOperator.ttf");
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -11,20 +17,18 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
 
   --pixel-size: 4px;
 
-  font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+
+  font-smooth: never;
+  -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;
 
   /* For pixel graphics */
@@ -32,10 +36,14 @@
   image-rendering: crisp-edges;
   -ms-interpolation-mode: nearest-neighbor;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  font-family: "Pixel Operator";
+  font-size: 32px;
+
+  /* @media (max-width: 1024px) {
+    font-size: 16px
+  } */
 }
+
 
 body {
   margin: 0;
@@ -53,10 +61,11 @@ body {
   border-image: url('../assets/textures/ui/frame_slim.png');
   border-image-slice: 1 fill;
   border-image-width: calc(var(--pixel-size) * 1);
-  padding: calc(var(--pixel-size) * 2);
-  font-family: 'Courier New', Courier, monospace;
+  padding: 0 calc(var(--pixel-size) * 2);
+  padding-bottom: var(--pixel-size);
+  
   color: white;
-  text-shadow: 1px 1px 0 black;
+  text-shadow: 2px 2px 0 #08060d70;
 
   &:empty {
     display: none;
