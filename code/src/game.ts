@@ -2,9 +2,9 @@ import { Plant } from './garden/objects/plant';
 import tiles from './garden/tiles';
 import { Layer, World } from './garden/world';
 import input, { InteractMode } from './input';
-import inventory from './inventory/inventory';
-import toolbar from './inventory/toolbar';
 import tooltip from './tooltip';
+import inventory from './ui/inventory';
+import toolbar from './ui/toolbar';
 import webgl from './webgl';
 
 export interface GameHTMLMenu extends HTMLElement {
@@ -106,7 +106,6 @@ export class Cauliflowa {
       }
     }
 
-    // Move camera with WSAD
     this.world.update();
   }
 }

@@ -8,7 +8,7 @@ import camera from './camera';
 import object_renderer from './object_renderer';
 import spriteRenderer from './sprite_renderer';
 
-const renderScale = 32;
+export const renderScale = 32;
 const baseTileArrays = {
   vertexPosition: {
     numComponents: 3,

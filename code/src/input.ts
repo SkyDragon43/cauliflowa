@@ -1,6 +1,5 @@
 import camera from './rendering/camera';
-import world_renderer from './rendering/world_renderer';
-import webgl from './webgl';
+import { renderScale } from './rendering/world_renderer';
 
 export const InteractMode = {
   NONE: 'none',
@@ -109,13 +108,13 @@ function setMousePos(x: number, y: number) {
   pending.deltaY = y - current.mouseY;
 
   pending.worldX =
-    ((pending.mouseX - webgl.canvas.width / 2) / camera.scale +
-      world_renderer.renderScale * camera.x) /
-    world_renderer.renderScale;
+    ((pending.mouseX - window.innerWidth / 2) / camera.scale +
+      renderScale * camera.x) /
+    renderScale;
   pending.worldY =
-    ((pending.mouseY - webgl.canvas.height / 2) / camera.scale +
-      world_renderer.renderScale * camera.y) /
-    world_renderer.renderScale;
+    ((pending.mouseY - window.innerHeight / 2) / camera.scale +
+      renderScale * camera.y) /
+    renderScale;
   pending.tileX = Math.floor(pending.worldX);
   pending.tileY = Math.floor(pending.worldY);
 }

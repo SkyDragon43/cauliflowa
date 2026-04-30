@@ -21,7 +21,7 @@ window.addEventListener(
 await assets.loadAssets();
 
 // Add game element to the html
-document.getElementById('app')?.appendChild(core.game.element);
+document.getElementById('app')!.appendChild(core.game.element);
 
 // Start the main game loop
 core.startLoop();

@@ -1,6 +1,6 @@
 import input from '../input';
 import webgl from '../webgl';
-import world_renderer from './world_renderer';
+import { renderScale } from './world_renderer';
 
 let zoomX = 0;
 let zoomY = 0;
@@ -33,8 +33,8 @@ const camera = {
   applyInput() {
     if (input.mouseRightDown) {
       // drag
-      this.targetX -= input.deltaX / world_renderer.renderScale / this.scale;
-      this.targetY -= input.deltaY / world_renderer.renderScale / this.scale;
+      this.targetX -= input.deltaX / renderScale / this.scale;
+      this.targetY -= input.deltaY / renderScale / this.scale;
     }
 
     // Move with keys
