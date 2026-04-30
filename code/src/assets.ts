@@ -52,6 +52,19 @@ function isTextureMeta(obj: unknown): obj is TextureMeta {
   return validDimensions && validGrid && validOffset;
 }
 
+interface MeasuredWebGLTexture extends WebGLTexture {
+  readonly width: number;
+  readonly height: number;
+}
+function withDimensions(
+  texture: WebGLTexture,
+  width: number,
+  height: number,
+): MeasuredWebGLTexture {
+  (texture as { width: number }).width = width;
+  (texture as { height: number }).height = height;
+  return texture as MeasuredWebGLTexture;
+}
 /**
  * A sub texture defines a region in an overall texture. The coordinates in this are already normallized.
  */
@@ -61,7 +74,7 @@ export type SubTexture = {
   readonly width: number;
   readonly height: number;
 
-  readonly texture: WebGLTexture;
+  readonly texture: MeasuredWebGLTexture;
 };
 /**
  * Represents a region of an atlas with potentially attached texture meta. Can also have multiple child subtextures.
@@ -75,7 +88,7 @@ export class TextureRegion implements SubTexture {
   readonly meta?: TextureMeta;
   readonly subtextures: readonly SubTexture[];
 
-  readonly texture: WebGLTexture;
+  readonly texture: MeasuredWebGLTexture;
 
   constructor(
     atlas: Atlas,
@@ -119,7 +132,7 @@ export class TextureRegion implements SubTexture {
  * Represents a texture atlas with a fallback texture
  */
 export type Atlas = {
-  readonly atlas: WebGLTexture;
+  readonly atlas: MeasuredWebGLTexture;
   readonly textures: Map<string, TextureRegion>;
   readonly fallback: TextureRegion;
   readonly width: number;
@@ -188,10 +201,11 @@ function createAtlas(
     wrapS: gl.CLAMP_TO_EDGE,
     wrapT: gl.CLAMP_TO_EDGE,
   });
+  const measuredTexture = withDimensions(texture, width, height);
 
   // Create atlas
   const atlas = {
-    atlas: texture,
+    atlas: measuredTexture,
     textures: new Map<string, TextureRegion>(),
     fallback: undefined as unknown as TextureRegion,
     width,

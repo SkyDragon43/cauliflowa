@@ -353,8 +353,11 @@ function renderWorld(world: World, selected?: { x: number; y: number }) {
 
   // Draw selector
   if (selected !== undefined) {
-    spriteRenderer.begin(projectionMatrix, modelViewMatrix);
-    spriteRenderer.drawAtlasTexture(
+    spriteRenderer.begin({
+      projection: projectionMatrix,
+      transformation: modelViewMatrix,
+    });
+    spriteRenderer.drawSubTexture(
       assets.getAtlas('tiles').getTexture('selected_tile'),
       {
         x: Math.floor((selected.x - renderBounds.minTileX) * renderScale),

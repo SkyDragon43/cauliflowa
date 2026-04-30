@@ -25,12 +25,15 @@ export function renderPlant(
     Math.floor(((rng() - 0.5) * 0.5 - 0.5) * 16) / 16,
     0,
   );
-  spriteRenderer.begin(projection, matrixStrack.getMatrix());
+  spriteRenderer.begin({
+    projection,
+    transformation: matrixStrack.getMatrix(),
+  });
 
   const atlas = assets.getAtlas('tiles');
   const plantTexture = atlas.getTexture(`plants/${obj.plantType}`);
   const phase = Math.floor(obj.age * (plantTexture.meta!.grid![1] - 1));
-  spriteRenderer.drawAtlasTexture(plantTexture.subtextures[phase], {
+  spriteRenderer.drawSubTexture(plantTexture.subtextures[phase], {
     x: 0,
     y: 0,
     w: 1,
@@ -39,14 +42,14 @@ export function renderPlant(
 
   if (obj.dryTime < 80) {
     const water_bar = atlas.getTexture('water_bar');
-    spriteRenderer.drawAtlasTexture(water_bar.subtextures[0], {
+    spriteRenderer.drawSubTexture(water_bar.subtextures[0], {
       x: 0,
       y: 0,
       w: 1,
       h: 1,
     });
 
-    spriteRenderer.drawAtlasTexture(
+    spriteRenderer.drawSubTexture(
       water_bar.subtextures[1],
       {
         x: 0,
