@@ -365,7 +365,9 @@ function renderWorld(world: World, selected?: { x: number; y: number }) {
         w: renderScale,
         h: renderScale,
       },
-      { depth: 1 },
+      {
+        depth: 1,
+      },
     );
     spriteRenderer.end();
   }

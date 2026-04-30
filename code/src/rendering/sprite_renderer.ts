@@ -2,7 +2,7 @@
  * Helper module for drawing sprites
  */
 
-import { mat4 } from 'gl-matrix';
+import { mat4, vec3 } from 'gl-matrix';
 import type { SubTexture } from '../assets';
 import webgl, { gl, twgl } from '../webgl';
 
@@ -148,6 +148,13 @@ export type DrawOptions = {
    * The depth to draw this sprite with. This defaults to zero.
    */
   depth?: number;
+
+  /**
+   * Transformation to apply to this sprite only.
+   */
+  transformation?: mat4;
+
+  origin?: [number, number];
 };
 export type BatchOptions = {
   /**
@@ -163,6 +170,7 @@ const defaultOptions = {
   src: { x: 0, y: 0, w: 1, h: 1 },
   color: { r: 1, g: 1, b: 1, a: 1 },
   depth: 0,
+  origin: [0, 0] as [number, number],
 };
 
 type BatchedSprite = {
@@ -170,6 +178,8 @@ type BatchedSprite = {
   src: Rectangle;
   color: Color;
   depth: number;
+  transformation?: mat4;
+  origin: [number, number];
 };
 
 type BatchedSprites = Map<WebGLTexture, BatchedSprite[]>;
@@ -198,18 +208,35 @@ function drawBatch() {
 
     const bufferData = new Float32Array(batch.length * 9 * 6); // 6 vertices per sprite, 9 attributes per vertex
     let count = 0;
-
+    const vec: vec3 = vec3.create();
     for (const entry of batch) {
       const color = getRGBA(entry.color);
       const dest = entry.dest;
       const src = entry.src;
 
       for (const vertex of vertexData) {
+        let x = vertex[0] * dest.w - entry.origin[0] * dest.w;
+        let y = vertex[1] * dest.h - entry.origin[1] * dest.h;
+        let z = vertex[2];
+        if (entry.transformation) {
+          const t = entry.transformation;
+          // 0  4  8  12   x
+          // 1  5  9  13   y
+          // 2  6  10 14   z
+          // 3  7  11 15   1
+          const nX = x * t[0] + y * t[4] + z * t[8] + t[12];
+          const nY = x * t[1] + y * t[5] + z * t[9] + t[13];
+          const nZ = x * t[2] + y * t[6] + z * t[10] + t[14];
+          //const nW = x * t[3] + y * t[7] + z * t[11] + t[15];
+          x = nX;
+          y = nY;
+          z = nZ;
+        }
         bufferData.set(
           [
-            vertex[0] * dest.w + dest.x, // 0-4 X
-            vertex[1] * dest.h + dest.y, // 8 Y
-            vertex[2] + entry.depth, // 12 Z
+            x + dest.x, // 0-4 X
+            y + dest.y, // 8 Y
+            z + entry.depth, // 12 Z
             vertex[3] * src.w + src.x, // 16 U
             vertex[4] * src.h + src.y, // 20 V
             color.r, // 24 R
@@ -268,6 +295,7 @@ const spriteRenderer = {
     const color = options.color ?? defaultOptions.color;
     const src = options.src ?? defaultOptions.src;
     const depth = options.depth ?? defaultOptions.depth;
+    const origin = options.origin ?? defaultOptions.origin;
 
     const texWidth = texture.width * src.w;
     const texHeight = texture.height * src.h;
@@ -289,6 +317,8 @@ const spriteRenderer = {
       src: srcRectangle,
       color: color,
       depth: depth,
+      transformation: options.transformation,
+      origin: origin,
     });
   },
 

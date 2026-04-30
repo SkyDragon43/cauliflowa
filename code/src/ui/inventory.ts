@@ -35,7 +35,8 @@ function createElement(): GameHTMLMenu {
     button.value = plantType;
     button.classList.add('toggle');
 
-    (button as unknown as TooltipDisplay).tooltip = plantType;
+    (button as unknown as TooltipDisplay).tooltip =
+      `${plantType.substring(0, 1).toUpperCase()}${plantType.substring(1)}`;
 
     button.onclick = () => {
       if (!button.checked) {
