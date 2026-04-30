@@ -3,7 +3,7 @@ import plants, { type PlantType } from '../garden/plants';
 import { type TooltipDisplay } from '../tooltip';
 
 const element = createElement();
-var selectedPlant: undefined | PlantType = undefined;
+let selectedPlant: undefined | PlantType = undefined;
 const inventory = {
   getElement,
   getSelectedPlant() {
@@ -18,8 +18,8 @@ function createElement(): GameHTMLMenu {
   const inventoryElement: GameHTMLMenu = document.createElement(
     'div',
   ) as unknown as GameHTMLMenu;
-  inventoryElement.opened = (game: Cauliflowa) => {};
-  inventoryElement.closed = (game: Cauliflowa) => {};
+  inventoryElement.opened = (_game: Cauliflowa) => {};
+  inventoryElement.closed = (_game: Cauliflowa) => {};
   inventoryElement.id = 'inventory';
 
   const container = document.createElement('div');
