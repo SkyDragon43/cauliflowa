@@ -85,4 +85,18 @@ function getShader(name: RenderType) {
   return program;
 }
 
-export default { getShader, gl, canvas };
+function dynamicBufferData(
+  buffer: { buffer: WebGLBuffer; byteCapacity: number },
+  bufferData: ArrayBufferView<ArrayBufferLike> | SharedArrayBuffer,
+) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer.buffer);
+  if (buffer.byteCapacity < bufferData.byteLength) {
+    //Resize buffer
+    gl.bufferData(gl.ARRAY_BUFFER, bufferData, gl.DYNAMIC_DRAW);
+    buffer.byteCapacity = bufferData.byteLength;
+  } else {
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, bufferData);
+  }
+}
+
+export default { getShader, dynamicBufferData, gl, canvas };

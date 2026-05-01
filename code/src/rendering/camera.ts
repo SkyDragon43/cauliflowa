@@ -62,6 +62,31 @@ const camera = {
       this.zoom(factor, targetX, targetY);
     }
   },
+  clampTo(x0: number, y0: number, x1: number, y1: number) {
+    let targetX = this.targetX;
+    let targetY = this.targetY;
+    if (x1 < x0) {
+      targetX = (x0 + x1) / 2;
+    } else {
+      if (targetX < x0) {
+        targetX = x0;
+      } else if (targetX > x1) {
+        targetX = x1;
+      }
+    }
+
+    if (y1 < y0) {
+      targetY = (y0 + y1) / 2;
+    } else {
+      if (targetY < y0) {
+        targetY = y0;
+      } else if (targetY > y1) {
+        targetY = y1;
+      }
+    }
+    this.targetX += (targetX - this.targetX) * 0.5;
+    this.targetY += (targetY - this.targetY) * 0.5;
+  },
 };
 
 function adjustZoom(delta: number) {

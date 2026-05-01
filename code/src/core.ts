@@ -6,6 +6,7 @@ import { Cauliflowa } from './game';
 import input from './input';
 import camera from './rendering/camera';
 import renderer from './rendering/renderer';
+import { renderScale } from './rendering/world_renderer';
 
 // Create the game!
 const game = new Cauliflowa();
@@ -52,6 +53,16 @@ function update() {
  */
 function draw() {
   camera.updateCamera();
+
+  const xWorldPadding =
+    window.innerWidth / 2 / camera.scale / renderScale + 0.5;
+  const yWorldPadding =
+    window.innerHeight / 2 / camera.scale / renderScale + 0.5;
+  const minX = xWorldPadding;
+  const minY = yWorldPadding;
+  const maxX = game.world.width - xWorldPadding;
+  const maxY = game.world.height - yWorldPadding;
+  camera.clampTo(minX, minY, maxX, maxY);
 
   renderer.renderGame(game);
 }

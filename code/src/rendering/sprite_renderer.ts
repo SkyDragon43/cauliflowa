@@ -5,20 +5,9 @@
 import { mat4, vec3 } from 'gl-matrix';
 import type { SubTexture } from '../assets';
 import webgl, { gl, twgl } from '../webgl';
+import util from './util';
 
 let drawing = false;
-
-/**
- * [x, y, z, u, v]
- */
-const vertexData: readonly [number, number, number, number, number][] = [
-  [0, 0, 0, 0, 0],
-  [1, 0, 0, 1, 0],
-  [0, 1, 0, 0, 1],
-  [0, 1, 0, 0, 1],
-  [1, 0, 0, 1, 0],
-  [1, 1, 0, 1, 1],
-];
 
 function assertDrawing(message?: string) {
   if (!drawing) {
@@ -214,7 +203,7 @@ function drawBatch() {
       const dest = entry.dest;
       const src = entry.src;
 
-      for (const vertex of vertexData) {
+      for (const vertex of util.squareVertexData) {
         let x = vertex[0] * dest.w - entry.origin[0] * dest.w;
         let y = vertex[1] * dest.h - entry.origin[1] * dest.h;
         let z = vertex[2];

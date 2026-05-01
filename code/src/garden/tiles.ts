@@ -40,6 +40,7 @@ export default {
   air: newTile('air', true),
   grass: newTile('grass'),
   plant: newTile('plant', true),
+  house: newTile('buildings/house'),
 } as const;
 import self from './tiles.ts';
 import type { World } from './world.ts';

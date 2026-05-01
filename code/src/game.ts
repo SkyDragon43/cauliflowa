@@ -38,13 +38,14 @@ export class Cauliflowa {
     this.element.appendChild(toolbar.createToolboar(this));
     this.element.appendChild(tooltip.element);
 
-    this.world = new World(40, 20);
+    this.world = new World(80, 50);
 
-    for (let x = 0; x < 40; x++) {
-      for (let y = 0; y < 20; y++) {
+    for (let x = 0; x < this.world.width; x++) {
+      for (let y = 0; y < this.world.height; y++) {
         this.world.setTile(Layer.BACKGROUND, x, y, tiles.grass);
       }
     }
+    this.world.setTile(Layer.OBJECTS, 15, 6, tiles.house);
   }
 
   public setActiveMenu(element?: GameHTMLMenu) {
@@ -73,17 +74,22 @@ export class Cauliflowa {
         case InteractMode.PLANT: {
           const selectedPlant = inventory.getSelectedPlant();
           if (selectedPlant) {
-            this.world.setObject(
-              input.tileX,
-              input.tileY,
-              new Plant(selectedPlant),
-            );
-            this.world.setTile(
-              Layer.OBJECTS,
-              input.tileX,
-              input.tileY,
-              tiles.plant,
-            );
+            if (
+              this.world.getTile(Layer.OBJECTS, input.tileX, input.tileY) ===
+              tiles.air
+            ) {
+              this.world.setObject(
+                input.tileX,
+                input.tileY,
+                new Plant(selectedPlant),
+              );
+              this.world.setTile(
+                Layer.OBJECTS,
+                input.tileX,
+                input.tileY,
+                tiles.plant,
+              );
+            }
           }
           break;
         }
@@ -94,15 +100,19 @@ export class Cauliflowa {
           }
           break;
         }
-        case InteractMode.TRASH:
-          this.world.setObject(input.tileX, input.tileY, null);
-          this.world.setTile(
-            Layer.OBJECTS,
-            input.tileX,
-            input.tileY,
-            tiles.air,
-          );
+        case InteractMode.TRASH: {
+          const obj = this.world.getObject(input.tileX, input.tileY);
+          if (obj instanceof Plant) {
+            this.world.setObject(input.tileX, input.tileY, null);
+            this.world.setTile(
+              Layer.OBJECTS,
+              input.tileX,
+              input.tileY,
+              tiles.air,
+            );
+          }
           break;
+        }
       }
     }
 
