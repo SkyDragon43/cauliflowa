@@ -304,7 +304,7 @@ function drawWorldTexture(world: World) {
     }
     matrixStack.push();
     const depth = worldPosToDepth(obj.x, obj.y, world.width, world.height);
-    matrixStack.translate(obj.x, obj.y, depth + 1);
+    matrixStack.translate(obj.x, obj.y, depth + Layer.OBJECTS);
 
     object_renderer.renderObject(projectionMatrix, matrixStack, obj);
 
