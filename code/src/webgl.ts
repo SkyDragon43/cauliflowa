@@ -2,13 +2,22 @@
  * Helper module for drawing with webgl.
  */
 
+/**
+ * Twgl is a javascript library that helps simplify WebGL calls.
+ * It can be accessed here: https://twgljs.org/
+ */
 export * as twgl from 'twgl.js';
 import * as twgl from 'twgl.js';
 
+/**
+ * Canvas type to store whether or not the cursor is over it.
+ * This is useful in determining if the mouse should zoom or now
+ */
 interface WebGLCanvas extends HTMLCanvasElement {
   readonly hovered: boolean;
 }
-// Initialize resizing canvas, to draw on
+
+// Initialize main canvas to draw on
 const canvas: WebGLCanvas = (function (): WebGLCanvas {
   const canvas: WebGLCanvas = document.createElement('canvas') as WebGLCanvas;
   //set id of canvas
@@ -38,8 +47,8 @@ const canvas: WebGLCanvas = (function (): WebGLCanvas {
 
 // Get the webgl context of the canvas to use to draw to it.
 export const gl: WebGL2RenderingContext = canvas.getContext('webgl2', {
-  antialias: false,
-  alpha: false, // Prevents the canvas from being see-thorugh, could turn back on
+  antialias: false, // Prevents antialiasing/smoothing of pixels. This makes pixels look better
+  alpha: false, // Prevents the canvas from being see-thorugh, could turn back on eventually.
 })!;
 
 // Collect vertex shaders from asssets
@@ -57,8 +66,6 @@ const shaderCache = new Map<string, twgl.ProgramInfo>();
 
 const RenderType = {
   POS_COLOR_TEXTURE: 'pos_color_texture',
-  POS_COLOR: 'pos_color',
-  POS_COLOR_TEXTURE_TRANSFORM: 'pos_color_texture_transform',
 } as const;
 /**
  * A render type is a shader program that can be used to draw to the canvas. Each render type is defined by a vertex shader (.vsh) and fragment shader (.fsh) in the `./assets/shaders` folder. This format was based on how minecraft organizes its shaders.
