@@ -7,6 +7,10 @@ import inventory from './ui/inventory';
 import toolbar from './ui/toolbar';
 import webgl from './webgl';
 
+/**
+ * A menu that can be shown by the game.
+ * This should probably go in its own module somewhere.
+ */
 export interface GameHTMLMenu extends HTMLElement {
   closed(game: Cauliflowa): void;
   opened(game: Cauliflowa): void;
@@ -35,6 +39,7 @@ export class Cauliflowa {
 
     // Add canvas to game element
     this.element.appendChild(webgl.canvas);
+
     this.element.appendChild(toolbar.createToolboar(this));
     this.element.appendChild(tooltip.element);
 
@@ -116,6 +121,7 @@ export class Cauliflowa {
       }
     }
 
+    // Update the world
     this.world.update();
   }
 }

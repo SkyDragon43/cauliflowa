@@ -18,8 +18,22 @@ const missingTexture = await (async () => {
  * TextreMeta is defined by a `.json` file with the same name of the image it is attached to in the same directory. This can be used to have one texture hold multiple subtextures in a grid. (as with used with plants rn)
  */
 type TextureMeta = {
+  /**
+   * Determines the size of the texture in pixels. This changes
+   * the size of texture that is rendered in the world. One example
+   * that uses this is the house image.
+   */
   size?: [number, number];
+  /**
+   * Determines an offset. This is used to draw the texture at an offset
+   * in the world renderer. This is also used by the house image.
+   */
   offset?: [number, number];
+  /**
+   * Defines a grid of subtextures for a image. This is used to pack multiple
+   * images into one image. Currently, this is used to pack each plant growth
+   * stage in one image.
+   */
   grid?: [number, number];
 };
 
@@ -52,10 +66,21 @@ function isTextureMeta(obj: unknown): obj is TextureMeta {
   return validDimensions && validGrid && validOffset;
 }
 
+/**
+ * A webgl texture with an attached width and height.
+ * Useful for calculating pixel sizes
+ */
 interface MeasuredWebGLTexture extends WebGLTexture {
   readonly width: number;
   readonly height: number;
 }
+/**
+ * Adds a width and height to a webgl texture.
+ * @param texture The texture
+ * @param width
+ * @param height
+ * @returns The texture as a {@link MeasuredWebGLTexture} with the specified width and height
+ */
 function withDimensions(
   texture: WebGLTexture,
   width: number,
@@ -77,7 +102,8 @@ export type SubTexture = {
   readonly texture: MeasuredWebGLTexture;
 };
 /**
- * Represents a region of an atlas with potentially attached texture meta. Can also have multiple child subtextures.
+ * Represents a region of an atlas with potentially attached texture meta. Can also
+ * have multiple child subtextures.
  */
 export class TextureRegion implements SubTexture {
   readonly x: number;

@@ -34,12 +34,19 @@ const squareBuffer = twgl.createBufferInfoFromArrays(gl, {
   },
   texCoord: { numComponents: 2, data: [0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1] },
 });
+
+/**
+ * The vertex buffer containing the entire world.
+ */
 const worldVertexBuffer = {
   buffer: gl.createBuffer(),
   byteCapacity: 0,
   vertexCount: 0,
 };
 
+/**
+ * The current visible tile bounds of the world
+ */
 const renderBounds = {
   minTileX: 0,
   minTileY: 0,
@@ -68,6 +75,16 @@ const renderBounds = {
 function worldPosToDepth(x: number, y: number, width: number, height: number) {
   return (y * width + x) / (width * height);
 }
+
+/**
+ * Adds the vertex data of a tile to an array buffer
+ * @param tile
+ * @param textureAtlas
+ * @param x
+ * @param y
+ * @param depth
+ * @param vertexData
+ */
 function addTileToBuffer(
   tile: Tile,
   textureAtlas: Atlas,
@@ -110,19 +127,24 @@ function addTileToBuffer(
     }
   }
 }
+
+/**
+ * Updates the world vertex buffer. Called when tiles in the world changes
+ * @param world The world to use
+ */
 function updateWorldVertexBuffer(world: World) {
   const vertexData: number[] = [];
 
   const textureAtlas = assets.getAtlas('tiles');
 
+  const layers = Object.values(Layer);
   for (let y = 0; y < world.height; y++) {
     for (let x = 0; x < world.width; x++) {
-      const background = world.getTile(Layer.BACKGROUND, x, y);
-      const object = world.getTile(Layer.OBJECTS, x, y);
-
       const depth = worldPosToDepth(x, y, world.width, world.height);
-      addTileToBuffer(object, textureAtlas, x, y, depth + 1, vertexData);
-      addTileToBuffer(background, textureAtlas, x, y, depth, vertexData);
+      for (const layer of layers) {
+        const tile = world.getTile(layer, x, y);
+        addTileToBuffer(tile, textureAtlas, x, y, depth + layer, vertexData);
+      }
     }
   }
   webgl.dynamicBufferData(worldVertexBuffer, new Float32Array(vertexData));
@@ -291,6 +313,12 @@ function drawWorldTexture(world: World) {
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
+
+/**
+ * Draws the world using webgl.
+ * @param world The world to draw
+ * @param selected Where to draw the selector tile if defined.
+ */
 function renderWorld(world: World, selected?: { x: number; y: number }) {
   renderBounds.recalculateBounds();
 

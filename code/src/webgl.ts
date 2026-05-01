@@ -81,6 +81,8 @@ function getShader(name: RenderType) {
   if (name in shaderCache) {
     return shaderCache.get(name)!;
   }
+
+  // create a program if it doesnt already exist and cache it!
   const vertex = vertexShaders[`./assets/shaders/${name}.vsh`];
   const fragment = fragmentShaders[`./assets/shaders/${name}.fsh`];
 
@@ -92,6 +94,11 @@ function getShader(name: RenderType) {
   return program;
 }
 
+/**
+ * Helper function to set data of a dynamic buffer. This binds the buffer to gl.ARRAY_BUFFER.
+ * @param buffer The buffer to resize, with a capacity field.
+ * @param bufferData The new data to set
+ */
 function dynamicBufferData(
   buffer: { buffer: WebGLBuffer; byteCapacity: number },
   bufferData: ArrayBufferView<ArrayBufferLike> | SharedArrayBuffer,
