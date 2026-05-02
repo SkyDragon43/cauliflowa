@@ -33,13 +33,14 @@ This project would have not been possible without the help of the many Javascrip
 ### Libraries
 - [**Node.js**](https://nodejs.org/en) - Used as a package manager to help organize code and to run vite.
 - [**Typescript**](https://www.typescriptlang.org/) - Was the main programming language used in this project. I had not used typescript before, so it's documentation was very useful!
-- [**Vite**](https://vite.dev/) - The bundler! Vite was use to build this project into static files that can be hosted as a webpage. It also had neat development features which allowed to edit code in real time by using `npm run dev`.
+- [**Vite**](https://vite.dev/) - The bundler! Vite was use to build this project into static files that can be hosted as a webpage. It also had neat development features which allowed me to see code changes in real time by using `npm run dev`.
 - [**ESLint**](https://eslint.org/) - I decided to use this in addition to Typescript to help find potential problems with my code.
 - [**potpack**](https://github.com/mapbox/potpack) - Was used when loading assets to pack images into a compact atlas for use when drawing.
 - [**twgl.js**](https://twgljs.org/) - A library for simplifying WebGL. I used to this to help compile shaders and making draw calls. 
 - [**gl-matrix**](https://glmatrix.net/) - This library provided matrix and vector representations which was used when working with WebGL in this project.
 ### Other
 - [**Docker**](https://www.docker.com/) - Was used to build images of this project so that it can be deployed in nicely packaged containers.
+- [**NGINX**](https://nginx.org/en/) - A HTTP webserver used to host the built project files in the container.
 - [**WebGL API**](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API) - Used for drawing to the game canvas. Was really cool to work with!
 - [Pixel Operator Font](https://www.dafont.com/pixel-operator.font) - This awesome font was used in this project for displaying text!
 ## Testing
